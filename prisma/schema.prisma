@@ -1,0 +1,303 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  username      String    @unique
+  passwordHash  String?
+  emailVerified DateTime?
+  image         String?
+  role          String    @default("USER")
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  accounts           Account[]
+  sessions           Session[]
+  profile            Profile?
+  submissions        Submission[]
+  hostedBattles      Battle[]             @relation("BattleHost")
+  battleParticipants BattleParticipant[]
+  ownedCommunities   Community[]          @relation("CommunityOwner")
+  communityMembers   CommunityMember[]
+  messages           Message[]
+  sentFriendships    Friendship[]         @relation("SentFriendships")
+  receivedFriendships Friendship[]        @relation("ReceivedFriendships")
+  notifications      Notification[]
+  achievements       UserAchievement[]
+  ratingHistories    RatingHistory[]
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Profile {
+  id            String   @id @default(cuid())
+  userId        String   @unique
+  bio           String?  @default("Competitive Coder on NEXUS.")
+  avatar        String?
+  country       String   @default("Global")
+  languages     String   @default("JavaScript,Python,C++")
+  currentRank   String   @default("BRONZE")
+  rating        Int      @default(1200)
+  xp            Int      @default(0)
+  battlesPlayed Int      @default(0)
+  battlesWon    Int      @default(0)
+  currentStreak Int      @default(0)
+  longestStreak Int      @default(0)
+  easySolved    Int      @default(0)
+  mediumSolved  Int      @default(0)
+  hardSolved    Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Problem {
+  id                  String   @id @default(cuid())
+  title               String
+  slug                String   @unique
+  description         String
+  difficulty          String   // EASY, MEDIUM, HARD
+  category            String   // e.g. "Arrays & Hashing"
+  acceptanceRate      Float    @default(0.0)
+  starterCode         String   // JSON stringified starter code
+  solutionExplanation String?
+  hints               String   @default("[]") // JSON stringified array
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  testCases   ProblemTestCase[]
+  submissions Submission[]
+  battles     Battle[]
+}
+
+model ProblemTestCase {
+  id             String  @id @default(cuid())
+  problemId      String
+  input          String
+  expectedOutput String
+  isHidden       Boolean @default(false)
+  explanation    String?
+
+  problem Problem @relation(fields: [problemId], references: [id], onDelete: Cascade)
+}
+
+model Submission {
+  id            String   @id @default(cuid())
+  userId        String
+  problemId     String
+  code          String
+  language      String
+  status        String   @default("PENDING") // ACCEPTED, WRONG_ANSWER, etc.
+  executionTime Float?   // ms
+  memory        Float?   // MB
+  passCount     Int      @default(0)
+  totalCount    Int      @default(0)
+  createdAt     DateTime @default(now())
+
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  problem    Problem     @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  executions Execution[]
+}
+
+model Execution {
+  id           String   @id @default(cuid())
+  submissionId String
+  stdout       String?
+  stderr       String?
+  time         Float?
+  memory       Float?
+  status       String
+  createdAt    DateTime @default(now())
+
+  submission Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+}
+
+model Battle {
+  id           String    @id @default(cuid())
+  roomCode     String    @unique
+  title        String
+  mode         String    @default("ONE_VS_ONE")
+  status       String    @default("WAITING")
+  difficulty   String    @default("EASY")
+  category     String    @default("Algorithms")
+  timerMinutes Int       @default(15)
+  hostId       String
+  problemId    String?
+  createdAt    DateTime  @default(now())
+  endedAt      DateTime?
+
+  host            User                @relation("BattleHost", fields: [hostId], references: [id], onDelete: Cascade)
+  problem         Problem?            @relation(fields: [problemId], references: [id], onDelete: SetNull)
+  participants    BattleParticipant[]
+  ratingHistories RatingHistory[]
+}
+
+model BattleParticipant {
+  id         String   @id @default(cuid())
+  battleId   String
+  userId     String
+  ready      Boolean  @default(false)
+  score      Int      @default(0)
+  solvedTime Int?     // seconds
+  rank       Int?
+  joinedAt   DateTime @default(now())
+
+  battle Battle @relation(fields: [battleId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([battleId, userId])
+}
+
+model Community {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  description String?
+  icon        String?
+  ownerId     String
+  createdAt   DateTime @default(now())
+
+  owner      User              @relation("CommunityOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  members    CommunityMember[]
+  channels   Channel[]
+  voiceRooms VoiceRoom[]
+}
+
+model CommunityMember {
+  id          String   @id @default(cuid())
+  communityId String
+  userId      String
+  role        String   @default("MEMBER")
+  joinedAt    DateTime @default(now())
+
+  community Community @relation(fields: [communityId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([communityId, userId])
+}
+
+model Channel {
+  id          String   @id @default(cuid())
+  communityId String
+  name        String
+  type        String   @default("TEXT")
+  createdAt   DateTime @default(now())
+
+  community Community @relation(fields: [communityId], references: [id], onDelete: Cascade)
+  messages  Message[]
+}
+
+model Message {
+  id        String   @id @default(cuid())
+  channelId String
+  userId    String
+  content   String
+  createdAt DateTime @default(now())
+
+  channel Channel @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VoiceRoom {
+  id               String  @id @default(cuid())
+  communityId      String
+  name             String
+  isPrivate        Boolean @default(false)
+  activeUsersCount Int     @default(0)
+
+  community Community @relation(fields: [communityId], references: [id], onDelete: Cascade)
+}
+
+model Friendship {
+  id          String   @id @default(cuid())
+  requesterId String
+  addresseeId String
+  status      String   @default("PENDING")
+  createdAt   DateTime @default(now())
+
+  requester User @relation("SentFriendships", fields: [requesterId], references: [id], onDelete: Cascade)
+  addressee User @relation("ReceivedFriendships", fields: [addresseeId], references: [id], onDelete: Cascade)
+
+  @@unique([requesterId, addresseeId])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String
+  message   String
+  type      String   @default("INFO")
+  isRead    Boolean  @default(false)
+  link      String?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Achievement {
+  id          String            @id @default(cuid())
+  code        String            @unique
+  name        String
+  description String
+  icon        String
+  xpReward    Int               @default(100)
+  users       UserAchievement[]
+}
+
+model UserAchievement {
+  id            String   @id @default(cuid())
+  userId        String
+  achievementId String
+  unlockedAt    DateTime @default(now())
+
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  achievement Achievement @relation(fields: [achievementId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, achievementId])
+}
+
+model RatingHistory {
+  id           String   @id @default(cuid())
+  userId       String
+  battleId     String?
+  oldRating    Int
+  newRating    Int
+  ratingChange Int
+  createdAt    DateTime @default(now())
+
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  battle Battle? @relation(fields: [battleId], references: [id], onDelete: SetNull)
+}
