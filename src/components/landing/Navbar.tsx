@@ -96,7 +96,7 @@ export function LandingNavbar() {
           {isLoggedIn ? (
             <div className="flex items-center gap-2.5">
               <Link
-                href={isCompany ? "/company/dashboard" : "/profile"}
+                href={isCompany ? "/company/profile" : "/profile"}
                 className={`group relative flex items-center gap-2.5 pl-1.5 pr-3.5 py-1.5 rounded-full border transition-all duration-300 backdrop-blur-md ${
                   isCompany
                     ? "bg-surface-card/90 border-nexus-blue/30 hover:border-nexus-blue hover:shadow-[0_0_20px_rgba(59,130,246,0.35)]"

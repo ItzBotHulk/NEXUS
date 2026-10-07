@@ -74,7 +74,7 @@ export function DashboardHeader({ user }: HeaderProps) {
 
         {/* Profile Avatar Link */}
         <Link
-          href={isCompany ? "/company/dashboard" : "/profile"}
+          href={isCompany ? "/company/profile" : "/profile"}
           className="flex items-center gap-2.5 pl-2 border-l border-surface-border hover:opacity-90 transition-opacity"
         >
           <div

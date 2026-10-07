@@ -47,6 +47,7 @@ export function DashboardSidebar() {
     { label: "Problem Statements", href: "/problems", icon: FileCode },
     { label: "Developer Leaderboard", href: "/leaderboard", icon: Trophy },
     { label: "Challenge Pricing", href: "/company/pricing", icon: DollarSign },
+    { label: "Company Profile", href: "/company/profile", icon: ShieldCheck },
   ];
 
   // Developers ONLY see:
