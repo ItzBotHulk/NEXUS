@@ -63,7 +63,11 @@ export default function RegisterPage() {
         payload.companySize = companySize;
       }
 
-      const backendUrl = process.env.NEXT_PUBLIC_API_URL;
+      const isProdVercel =
+        typeof window !== "undefined" && window.location.hostname.includes("vercel.app");
+      const backendUrl =
+        process.env.NEXT_PUBLIC_API_URL ||
+        (isProdVercel ? "https://nexus-wblh.onrender.com" : "");
       const registerEndpoint =
         backendUrl && !backendUrl.includes("localhost:3000")
           ? `${backendUrl}/api/auth/register`

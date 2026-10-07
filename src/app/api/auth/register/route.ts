@@ -31,7 +31,10 @@ export async function POST(req: Request) {
   try {
     const body = await req.json();
 
-    const backendUrl = process.env.NEXT_PUBLIC_API_URL || process.env.BACKEND_URL;
+    const backendUrl =
+      process.env.NEXT_PUBLIC_API_URL ||
+      process.env.BACKEND_URL ||
+      "https://nexus-wblh.onrender.com";
     if (backendUrl && !backendUrl.includes("localhost:3000")) {
       try {
         const backendRes = await fetch(`${backendUrl}/api/auth/register`, {

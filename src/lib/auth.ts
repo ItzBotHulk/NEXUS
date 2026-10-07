@@ -23,7 +23,10 @@ export const authOptions: NextAuthOptions = {
           throw new Error("Missing email or password");
         }
 
-        const backendUrl = process.env.NEXT_PUBLIC_API_URL || process.env.BACKEND_URL;
+        const backendUrl =
+          process.env.NEXT_PUBLIC_API_URL ||
+          process.env.BACKEND_URL ||
+          "https://nexus-wblh.onrender.com";
 
         // 1. If backend URL is provided (e.g. Render production), authenticate against Render API
         if (backendUrl) {
