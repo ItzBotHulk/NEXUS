@@ -4,12 +4,12 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
-import { Terminal, Lock, Mail, ArrowRight, AlertCircle } from "lucide-react";
+import { Terminal, Lock, Mail, ArrowRight, AlertCircle, Building2, Code2 } from "lucide-react";
 
 export default function LoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState("alex@nexus.dev");
-  const [password, setPassword] = useState("password123");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -30,10 +30,18 @@ export default function LoginPage() {
         setError(res.error || "Invalid email or password");
         setLoading(false);
       } else {
-        router.push("/dashboard");
+        // Retrieve session to inspect user role
+        const sessionRes = await fetch("/api/auth/session");
+        const sessionData = await sessionRes.json();
+        
+        if (sessionData?.user?.role === "COMPANY") {
+          router.push("/company/dashboard");
+        } else {
+          router.push("/dashboard");
+        }
         router.refresh();
       }
-    } catch (err) {
+    } catch {
       setError("An unexpected error occurred. Please try again.");
       setLoading(false);
     }
@@ -42,7 +50,7 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen bg-background flex flex-col justify-center py-12 sm:px-6 lg:px-8 relative overflow-hidden">
       {/* Background glow accents */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[500px] h-[300px] bg-nexus-purple/15 blur-[120px] rounded-full pointer-events-none" />
+      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[550px] h-[320px] bg-nexus-purple/15 blur-[120px] rounded-full pointer-events-none" />
 
       <div className="sm:mx-auto sm:w-full sm:max-w-md relative z-10 text-center">
         <Link href="/" className="inline-flex items-center gap-2.5 mb-6 group">
@@ -53,8 +61,10 @@ export default function LoginPage() {
           </div>
           <span className="text-2xl font-bold font-mono text-white tracking-wider">NEXUS</span>
         </Link>
-        <h2 className="text-2xl font-extrabold text-white">Welcome back, Developer</h2>
-        <p className="mt-2 text-sm text-slate-400">Sign in to your NEXUS competitive workspace</p>
+        <h2 className="text-2xl font-extrabold text-white">Welcome back</h2>
+        <p className="mt-2 text-sm text-slate-400">
+          Sign in to your Developer workspace or Company recruiter portal
+        </p>
       </div>
 
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md relative z-10 px-4">
@@ -78,16 +88,18 @@ export default function LoginPage() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="alex@nexus.dev"
+                  placeholder="name@nexus.dev or name@company.com"
                   className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-background/80 border border-surface-border text-white text-sm focus:outline-none focus:border-nexus-purple focus:ring-1 focus:ring-nexus-purple transition-all"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase text-slate-300 mb-1.5">
-                Password
-              </label>
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="block text-xs font-semibold uppercase text-slate-300">
+                  Password
+                </label>
+              </div>
               <div className="relative">
                 <Lock className="w-4 h-4 text-slate-500 absolute left-3.5 top-3" />
                 <input
@@ -106,7 +118,13 @@ export default function LoginPage() {
               disabled={loading}
               className="w-full py-3 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-nexus-purple to-nexus-blue hover:opacity-95 shadow-glow-purple transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-50"
             >
-              {loading ? "Authenticating..." : <>Sign In <ArrowRight className="w-4 h-4" /></>}
+              {loading ? (
+                "Authenticating..."
+              ) : (
+                <>
+                  Sign In <ArrowRight className="w-4 h-4" />
+                </>
+              )}
             </button>
           </form>
 
@@ -114,9 +132,22 @@ export default function LoginPage() {
             <p className="text-xs text-slate-400">
               Don't have an account?{" "}
               <Link href="/register" className="font-semibold text-nexus-purpleGlow hover:underline">
-                Create one now
+                Create Developer or Company Account
               </Link>
             </p>
+          </div>
+        </div>
+
+        {/* Quick Helper hint */}
+        <div className="mt-4 flex items-center justify-center gap-4 text-xs text-slate-400">
+          <div className="flex items-center gap-1.5">
+            <Code2 className="w-3.5 h-3.5 text-nexus-purpleGlow" />
+            <span>Developers</span>
+          </div>
+          <span>•</span>
+          <div className="flex items-center gap-1.5">
+            <Building2 className="w-3.5 h-3.5 text-nexus-blue" />
+            <span>Companies & Hiring</span>
           </div>
         </div>
       </div>

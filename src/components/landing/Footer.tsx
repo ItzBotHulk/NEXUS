@@ -21,10 +21,11 @@ export function LandingFooter() {
 
           {/* Navigation links */}
           <div className="flex items-center gap-6 text-xs text-slate-400 font-medium">
-            <Link href="#features" className="hover:text-white transition-colors">Product</Link>
-            <Link href="#battle" className="hover:text-white transition-colors">Battle</Link>
             <Link href="/problems" className="hover:text-white transition-colors">Practice</Link>
-            <Link href="#leaderboard" className="hover:text-white transition-colors">Leaderboard</Link>
+            <Link href="/battle" className="hover:text-white transition-colors">Battle</Link>
+            <Link href="/opportunities" className="hover:text-white transition-colors">Opportunities</Link>
+            <Link href="/company/pricing" className="hover:text-white transition-colors text-nexus-blue">For Employers</Link>
+            <Link href="/leaderboard" className="hover:text-white transition-colors">Leaderboard</Link>
           </div>
 
           {/* Socials */}

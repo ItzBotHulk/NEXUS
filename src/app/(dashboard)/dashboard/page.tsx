@@ -1,6 +1,16 @@
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+import { redirect } from "next/navigation";
 import { DashboardStatCards } from "@/components/dashboard/StatCards";
 
-export default function DashboardPage() {
+export default async function DashboardPage() {
+  const session = await getServerSession(authOptions);
+
+  // If a company tries to access the developer arena dashboard, route them to company portal
+  if (session?.user && (session.user as { role?: string }).role === "COMPANY") {
+    redirect("/company/dashboard");
+  }
+
   return (
     <div className="space-y-8">
       {/* Top Banner Greeting */}

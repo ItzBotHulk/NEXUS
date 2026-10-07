@@ -32,6 +32,8 @@ model User {
   notifications      Notification[]
   achievements       UserAchievement[]
   ratingHistories    RatingHistory[]
+  company            Company?
+  challengeParticipations ChallengeParticipant[]
 }
 
 model Account {
@@ -301,3 +303,66 @@ model RatingHistory {
   user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
   battle Battle? @relation(fields: [battleId], references: [id], onDelete: SetNull)
 }
+
+model Company {
+  id               String             @id @default(cuid())
+  userId           String             @unique
+  name             String
+  slug             String             @unique
+  logo             String?
+  website          String?
+  description      String?
+  industry         String?            @default("Technology")
+  companySize      String?            @default("11-50")
+  planTier         String             @default("FREE") // FREE, SPRINT, PRO, ENTERPRISE
+  challengeCredits Int                @default(1)
+  isVerified       Boolean            @default(false)
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  user             User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  challenges       CompanyChallenge[]
+}
+
+model CompanyChallenge {
+  id                String                 @id @default(cuid())
+  companyId         String
+  title             String
+  slug              String                 @unique
+  description       String
+  jobRole           String?                // e.g. "Senior Backend Engineer"
+  salaryRange       String?                // e.g. "$130k - $170k"
+  location          String?                @default("Remote")
+  minRatingRequired Int                    @default(1200) // Gate: 1200 (Bronze), 1450 (Silver), 1650 (Gold), 1850 (Diamond)
+  startTime         DateTime?
+  endTime           DateTime?
+  durationMinutes   Int                    @default(90)
+  problemIds        String                 @default("[]") // JSON stringified array of problem IDs
+  prizePool         String?                // e.g. "$1,500 + Fast-track Interview"
+  status            String                 @default("ACTIVE") // DRAFT, UPCOMING, ACTIVE, COMPLETED
+  createdAt         DateTime               @default(now())
+  updatedAt         DateTime               @updatedAt
+
+  company           Company                @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  participants      ChallengeParticipant[]
+}
+
+model ChallengeParticipant {
+  id               String           @id @default(cuid())
+  challengeId      String
+  userId           String
+  score            Int              @default(0)
+  problemsSolved   Int              @default(0)
+  timeTakenSeconds Int              @default(0)
+  status           String           @default("REGISTERED") // REGISTERED, IN_PROGRESS, COMPLETED, SHORTLISTED, REJECTED
+  codeSubmissions  String           @default("{}") // JSON stringified candidate submissions
+  completedAt      DateTime?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  challenge        CompanyChallenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  user             User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([challengeId, userId])
+}
+

@@ -1,10 +1,20 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Swords, Users, Clock, Flame, Mic, MicOff, Volume2, VolumeX, Play, Copy, Check, Shield, Code2, RefreshCw } from "lucide-react";
 import Link from "next/link";
+import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
 
 export default function BattleLobbyPage() {
+  const { data: session } = useSession();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (session?.user && (session.user as { role?: string }).role === "COMPANY") {
+      router.push("/company/dashboard");
+    }
+  }, [session, router]);
   const [roomCode, setRoomCode] = useState("NEXUS-8492");
   const [copied, setCopied] = useState(false);
   const [isReady, setIsReady] = useState(false);

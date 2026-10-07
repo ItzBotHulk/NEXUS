@@ -25,7 +25,7 @@ export const authOptions: NextAuthOptions = {
 
         const user = await prisma.user.findUnique({
           where: { email: credentials.email },
-          include: { profile: true },
+          include: { profile: true, company: true },
         });
 
         if (!user || !user.passwordHash) {
@@ -43,6 +43,8 @@ export const authOptions: NextAuthOptions = {
           name: user.username,
           image: user.image || user.profile?.avatar,
           role: user.role,
+          companyId: user.company?.id,
+          companyName: user.company?.name,
         };
       },
     }),
@@ -52,13 +54,18 @@ export const authOptions: NextAuthOptions = {
       if (user) {
         token.id = user.id;
         token.role = (user as { role?: string }).role;
+        token.companyId = (user as { companyId?: string }).companyId;
+        token.companyName = (user as { companyName?: string }).companyName;
       }
       return token;
     },
     async session({ session, token }) {
       if (session.user) {
-        (session.user as { id?: string }).id = token.id as string;
-        (session.user as { role?: string }).role = token.role as string;
+        const u = session.user as Record<string, unknown>;
+        u.id = token.id as string;
+        u.role = token.role as string;
+        u.companyId = token.companyId as string | undefined;
+        u.companyName = token.companyName as string | undefined;
       }
       return session;
     },

@@ -1,23 +1,33 @@
 {
-  "name": "nexus",
-  "version": "0.1.0",
+  "name": "nexus-monorepo",
+  "version": "1.0.0",
   "private": true,
+  "description": "NEXUS Platform - Full Stack Competitive Coding & B2B Hiring System",
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
   "scripts": {
-    "dev": "next dev",
-    "build": "prisma generate && next build",
-    "start": "next start",
-    "lint": "next lint",
-    "db:seed": "npx ts-node prisma/seed.ts"
-  },
-  "prisma": {
-    "seed": "npx ts-node prisma/seed.ts"
+    "dev:frontend": "npm --prefix frontend run dev",
+    "dev:backend": "npm --prefix backend run dev",
+    "dev": "npm run dev:frontend",
+    "build:frontend": "npm --prefix frontend run build",
+    "build:backend": "npm --prefix backend run build",
+    "build": "npm run build:frontend && npm run build:backend",
+    "start:frontend": "npm --prefix frontend run start",
+    "start:backend": "npm --prefix backend run start",
+    "install:all": "npm install && npm --prefix backend install && npm --prefix frontend install"
   },
   "dependencies": {
     "@monaco-editor/react": "^4.7.0",
     "@prisma/client": "6.3.1",
     "bcryptjs": "^3.0.2",
     "clsx": "^2.1.1",
+    "cors": "^2.8.6",
+    "dotenv": "^16.6.1",
+    "express": "^4.22.3",
     "framer-motion": "^12.4.7",
+    "jsonwebtoken": "^9.0.3",
     "lucide-react": "^0.475.0",
     "next": "^15.1.7",
     "next-auth": "^4.24.11",
@@ -29,6 +39,9 @@
   },
   "devDependencies": {
     "@types/bcryptjs": "^2.4.6",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^4.17.25",
+    "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^22.13.4",
     "@types/react": "^19.0.10",
     "@types/react-dom": "^19.0.4",
@@ -39,6 +52,7 @@
     "prisma": "6.3.1",
     "tailwindcss": "^3.4.17",
     "ts-node": "^10.9.2",
+    "tsx": "^4.19.0",
     "typescript": "^5.7.3"
   }
 }

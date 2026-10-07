@@ -15,6 +15,7 @@ const config: Config = {
           DEFAULT: "#11141C",
           hover: "#171B26",
           card: "#181C28",
+          dark: "#0B0E17",
           border: "#232838",
         },
         nexus: {

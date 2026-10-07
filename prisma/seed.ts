@@ -207,7 +207,126 @@ You must write an algorithm with \`O(log n)\` runtime complexity.`,
     console.log("Problem created:", createdProblem.title);
   }
 
-  console.log("Seeding complete!");
+  // 4. Create Demo Recruiter Company & Challenges
+  const recruiterUser = await prisma.user.upsert({
+    where: { email: "recruiter@finscale.io" },
+    update: {},
+    create: {
+      email: "recruiter@finscale.io",
+      username: "sarah_recruiter",
+      passwordHash,
+      role: "COMPANY",
+      profile: {
+        create: {
+          bio: "FinScale Talent Acquisition & Engineering Team on NEXUS.",
+          currentRank: "SILVER",
+          rating: 1450,
+        },
+      },
+      company: {
+        create: {
+          name: "FinScale Global",
+          slug: "finscale-global",
+          website: "https://finscale.io",
+          industry: "Fintech",
+          companySize: "51-200",
+          planTier: "PRO",
+          challengeCredits: 3,
+          isVerified: true,
+        },
+      },
+    },
+    include: { company: true },
+  });
+
+  if (recruiterUser.company) {
+    const allProblems = await prisma.problem.findMany({ select: { id: true } });
+    const problemIds = allProblems.map((p) => p.id);
+
+    await prisma.companyChallenge.upsert({
+      where: { slug: "finscale-high-frequency-systems-2026" },
+      update: {},
+      create: {
+        companyId: recruiterUser.company.id,
+        title: "FinScale Distributed Ledger & Core Algorithms Hackathon",
+        slug: "finscale-high-frequency-systems-2026",
+        description:
+          "Join FinScale's high-frequency trading & distributed ledger core team. Test your algorithmic complexity, cache locality, and graph optimizations against live edge-case test suites.",
+        jobRole: "Senior Systems Engineer (Distributed Infra)",
+        salaryRange: "$165,000 - $215,000 + Equity",
+        location: "Remote (Global)",
+        minRatingRequired: 1450, // Silver Gate
+        durationMinutes: 90,
+        prizePool: "$2,500 Cash Bounty + Guaranteed Onsite Interview",
+        problemIds: JSON.stringify(problemIds.slice(0, 2)),
+        status: "ACTIVE",
+      },
+    });
+
+    await prisma.companyChallenge.upsert({
+      where: { slug: "novatech-algorithms-fellowship" },
+      update: {},
+      create: {
+        companyId: recruiterUser.company.id,
+        title: "NovaTech AI Backend Scale & Graph Optimization Challenge",
+        slug: "novatech-algorithms-fellowship",
+        description:
+          "Open challenge for software engineers who excel at dynamic programming and tree traversals. Top 15% scorers will receive direct fast-track vouchers to our principal engineering panel.",
+        jobRole: "Software Engineer II - Backend",
+        salaryRange: "$130,000 - $160,000",
+        location: "Hybrid / New York",
+        minRatingRequired: 1200, // Open Gate (Bronze+)
+        durationMinutes: 60,
+        prizePool: "Fast-Track Interview Pass + $500 Welcome Gift",
+        problemIds: JSON.stringify(problemIds.slice(0, 1)),
+        status: "ACTIVE",
+      },
+    });
+
+    await prisma.companyChallenge.upsert({
+      where: { slug: "acme-cloud-elite-diamond-track" },
+      update: {},
+      create: {
+        companyId: recruiterUser.company.id,
+        title: "Acme Cloud Infrastructure Elite Diamond Track",
+        slug: "acme-cloud-elite-diamond-track",
+        description:
+          "Restricted to Gold and Diamond ranked competitors. Focus on concurrent pipeline simulation, memory bounds, and extreme throughput requirements.",
+        jobRole: "Staff Infrastructure Architect",
+        salaryRange: "$210,000 - $280,000",
+        location: "Remote (US / EU)",
+        minRatingRequired: 1650, // Gold Gate
+        durationMinutes: 120,
+        prizePool: "$5,000 Signing Grant + Direct Offer Round",
+        problemIds: JSON.stringify(problemIds),
+        status: "ACTIVE",
+      },
+    });
+    const finscaleChallenge = await prisma.companyChallenge.findUnique({
+      where: { slug: "finscale-high-frequency-systems-2026" },
+    });
+
+    if (finscaleChallenge && demoUser) {
+      await prisma.challengeParticipant.upsert({
+        where: {
+          challengeId_userId: {
+            challengeId: finscaleChallenge.id,
+            userId: demoUser.id,
+          },
+        },
+        update: {},
+        create: {
+          challengeId: finscaleChallenge.id,
+          userId: demoUser.id,
+          score: 85,
+          problemsSolved: 1,
+          status: "REGISTERED",
+        },
+      });
+    }
+  }
+
+  console.log("Seeding complete with B2B Company Challenges & Demo Participant!");
 }
 
 main()
