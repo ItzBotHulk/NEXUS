@@ -65,7 +65,6 @@ export function DashboardSidebar() {
     { label: "Opportunities", href: "/opportunities", icon: Briefcase },
     { label: "Communities", href: "/communities", icon: Users },
     { label: "Leaderboard", href: "/leaderboard", icon: Trophy },
-    { label: "Rules & Protocols", href: "/rules", icon: ShieldCheck },
     { label: "My Profile", href: "/profile", icon: User },
   ];
 
