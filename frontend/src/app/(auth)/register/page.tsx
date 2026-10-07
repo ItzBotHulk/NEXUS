@@ -63,7 +63,13 @@ export default function RegisterPage() {
         payload.companySize = companySize;
       }
 
-      const res = await fetch("/api/auth/register", {
+      const backendUrl = process.env.NEXT_PUBLIC_API_URL;
+      const registerEndpoint =
+        backendUrl && !backendUrl.includes("localhost:3000")
+          ? `${backendUrl}/api/auth/register`
+          : "/api/auth/register";
+
+      const res = await fetch(registerEndpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),

@@ -30,6 +30,22 @@ const registerSchema = z
 export async function POST(req: Request) {
   try {
     const body = await req.json();
+
+    const backendUrl = process.env.NEXT_PUBLIC_API_URL || process.env.BACKEND_URL;
+    if (backendUrl && !backendUrl.includes("localhost:3000")) {
+      try {
+        const backendRes = await fetch(`${backendUrl}/api/auth/register`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        const backendData = await backendRes.json();
+        return NextResponse.json(backendData, { status: backendRes.status });
+      } catch (err) {
+        console.error("Failed to forward register to Render backend:", err);
+      }
+    }
+
     const result = registerSchema.safeParse(body);
 
     if (!result.success) {

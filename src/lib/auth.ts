@@ -23,29 +23,64 @@ export const authOptions: NextAuthOptions = {
           throw new Error("Missing email or password");
         }
 
-        const user = await prisma.user.findUnique({
-          where: { email: credentials.email },
-          include: { profile: true, company: true },
-        });
+        const backendUrl = process.env.NEXT_PUBLIC_API_URL || process.env.BACKEND_URL;
 
-        if (!user || !user.passwordHash) {
-          throw new Error("Invalid email or password");
+        // 1. If backend URL is provided (e.g. Render production), authenticate against Render API
+        if (backendUrl) {
+          try {
+            const res = await fetch(`${backendUrl}/api/auth/login`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                email: credentials.email,
+                password: credentials.password,
+              }),
+            });
+            const data = await res.json();
+            if (res.ok && data.user) {
+              return {
+                id: data.user.id,
+                email: data.user.email,
+                name: data.user.username,
+                image: data.user.image,
+                role: data.user.role,
+                companyId: data.user.company?.id,
+                companyName: data.user.company?.name,
+              };
+            }
+          } catch (err) {
+            console.error("Backend auth error, falling back to local prisma:", err);
+          }
         }
 
-        const isValid = await bcrypt.compare(credentials.password, user.passwordHash);
-        if (!isValid) {
-          throw new Error("Invalid email or password");
-        }
+        // 2. Fallback to local prisma (local development)
+        try {
+          const user = await prisma.user.findUnique({
+            where: { email: credentials.email },
+            include: { profile: true, company: true },
+          });
 
-        return {
-          id: user.id,
-          email: user.email,
-          name: user.username,
-          image: user.image || user.profile?.avatar,
-          role: user.role,
-          companyId: user.company?.id,
-          companyName: user.company?.name,
-        };
+          if (!user || !user.passwordHash) {
+            throw new Error("Invalid email or password");
+          }
+
+          const isValid = await bcrypt.compare(credentials.password, user.passwordHash);
+          if (!isValid) {
+            throw new Error("Invalid email or password");
+          }
+
+          return {
+            id: user.id,
+            email: user.email,
+            name: user.username,
+            image: user.image || user.profile?.avatar,
+            role: user.role,
+            companyId: user.company?.id,
+            companyName: user.company?.name,
+          };
+        } catch (e: any) {
+          throw new Error(e.message || "Invalid email or password");
+        }
       },
     }),
   ],

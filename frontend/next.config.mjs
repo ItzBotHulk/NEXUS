@@ -7,6 +7,10 @@ const nextConfig = {
 
     return [
       {
+        source: "/api/auth/register",
+        destination: `${backendUrl}/api/auth/register`,
+      },
+      {
         source: "/api/company/:path*",
         destination: `${backendUrl}/api/company/:path*`,
       },
