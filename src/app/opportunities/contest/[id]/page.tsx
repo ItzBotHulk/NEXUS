@@ -102,6 +102,12 @@ export default function ContestArenaPage() {
         setHasEnteredArena(true);
       }
       fetchChallengeDetails();
+
+      // Poll live leaderboard every 10 seconds
+      const pollInterval = setInterval(() => {
+        fetchChallengeDetails();
+      }, 10000);
+      return () => clearInterval(pollInterval);
     }
   }, [challengeId]);
 
@@ -534,7 +540,7 @@ export default function ContestArenaPage() {
                     </div>
 
                     <Link
-                      href={`/problems/${prob.slug}`}
+                      href={`/problems/${prob.slug}?contest=${challenge.id}`}
                       className="py-2.5 px-4 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-nexus-purple to-nexus-blue hover:opacity-95 shadow-glow-purple flex items-center justify-center gap-2 shrink-0 transition-all"
                     >
                       <Play className="w-3.5 h-3.5 fill-current" /> Launch in Studio

@@ -3,6 +3,7 @@ import { Server as HttpServer } from "http";
 import jwt from "jsonwebtoken";
 import { z } from "zod";
 import { prisma } from "../lib/prisma.js";
+import { cleanProfanity, isSpamming } from "../routes/community.routes.js";
 
 const JWT_SECRET = process.env.JWT_SECRET || "nexus_super_secret_jwt_key_32bytes_min_length_12345";
 
@@ -12,6 +13,20 @@ export interface AuthenticatedUser {
   username: string;
   role: string;
 }
+
+// Voice Room Participants State
+interface VoiceParticipant {
+  id: string;
+  username: string;
+  socketId: string;
+  muted: boolean;
+  deafened: boolean;
+  isSpeaking: boolean;
+}
+const voiceRooms = new Map<string, Map<string, VoiceParticipant>>();
+
+// In-memory Reaction State: messageId -> { emoji: [userId] }
+const messageReactions = new Map<string, Record<string, string[]>>();
 
 // In-memory battle queue
 interface QueueEntry {
@@ -420,20 +435,29 @@ export function setupSocketServer(httpServer: HttpServer): SocketIOServer {
       }
     });
 
-    // Send Message in Channel
+    // Send Message in Channel with spam limit, profanity filter, and mention alerts
     socket.on(
       "chat:message:send",
-      async (data: { channelId: string; content: string }) => {
+      async (data: { channelId: string; content: string; replyTo?: { id: string; username: string; text: string } }) => {
         try {
-          const { channelId, content } = data;
+          const { channelId, content, replyTo } = data;
           if (!channelId || !content?.trim()) return;
+
+          // Spam rate limit
+          if (isSpamming(user.id)) {
+            socket.emit("chat:error", { message: "Slow down! You are sending messages too quickly." });
+            return;
+          }
+
+          // Profanity cleaning
+          const cleanedContent = cleanProfanity(content.trim());
 
           // Persist Message in DB
           const savedMessage = await prisma.message.create({
             data: {
               channelId,
               userId: user.id,
-              content: content.trim(),
+              content: cleanedContent,
             },
             include: {
               user: {
@@ -450,19 +474,316 @@ export function setupSocketServer(httpServer: HttpServer): SocketIOServer {
             },
           });
 
+          // Detect @username mentions and trigger notifications
+          const mentionMatches = cleanedContent.match(/@([a-zA-Z0-9_-]+)/g);
+          if (mentionMatches) {
+            const mentionedUsernames = Array.from(new Set(mentionMatches.map((m) => m.slice(1))));
+            for (const targetName of mentionedUsernames) {
+              if (targetName.toLowerCase() !== user.username.toLowerCase()) {
+                const targetUser = await prisma.user.findUnique({
+                  where: { username: targetName },
+                });
+                if (targetUser) {
+                  await prisma.notification.create({
+                    data: {
+                      userId: targetUser.id,
+                      title: "Mentioned in Chat",
+                      message: `${user.username} mentioned you: "${cleanedContent.slice(0, 60)}"`,
+                      link: "/communities",
+                      type: "INFO",
+                    },
+                  });
+                }
+              }
+            }
+          }
+
           // Broadcast to everyone in channel
-          io.to(`channel:${channelId}`).emit("chat:message:new", savedMessage);
+          io.to(`channel:${channelId}`).emit("chat:message:new", {
+            ...savedMessage,
+            replyTo: replyTo || null,
+          });
         } catch (err) {
           console.error("Chat message error:", err);
         }
       }
     );
 
+    // Edit message
+    socket.on("chat:message:edit", async (data: { messageId: string; channelId: string; content: string }) => {
+      try {
+        const { messageId, channelId, content } = data;
+        if (!messageId || !content?.trim()) return;
+
+        const msg = await prisma.message.findUnique({ where: { id: messageId } });
+        if (!msg) return;
+
+        // Author or admin can edit
+        if (msg.userId !== user.id && user.role !== "ADMIN") {
+          return;
+        }
+
+        const cleaned = cleanProfanity(content.trim());
+        const updated = await prisma.message.update({
+          where: { id: messageId },
+          data: { content: cleaned },
+        });
+
+        io.to(`channel:${channelId}`).emit("chat:message:updated", {
+          id: messageId,
+          channelId,
+          content: updated.content,
+        });
+      } catch (err) {
+        console.error("Error editing message:", err);
+      }
+    });
+
+    // Delete message
+    socket.on("chat:message:delete", async (data: { messageId: string; channelId: string }) => {
+      try {
+        const { messageId, channelId } = data;
+        if (!messageId) return;
+
+        const msg = await prisma.message.findUnique({ where: { id: messageId } });
+        if (!msg) return;
+
+        // Author or admin can delete
+        if (msg.userId !== user.id && user.role !== "ADMIN") {
+          return;
+        }
+
+        await prisma.message.delete({ where: { id: messageId } });
+
+        io.to(`channel:${channelId}`).emit("chat:message:deleted", {
+          messageId,
+          channelId,
+        });
+      } catch (err) {
+        console.error("Error deleting message:", err);
+      }
+    });
+
+    // Reaction Toggle
+    socket.on("chat:reaction:toggle", (data: { messageId: string; channelId: string; emoji: string }) => {
+      try {
+        const { messageId, channelId, emoji } = data;
+        if (!messageId || !emoji) return;
+
+        if (!messageReactions.has(messageId)) {
+          messageReactions.set(messageId, {});
+        }
+        const reactions = messageReactions.get(messageId)!;
+        if (!reactions[emoji]) {
+          reactions[emoji] = [];
+        }
+
+        const existingIdx = reactions[emoji].indexOf(user.username);
+        if (existingIdx !== -1) {
+          reactions[emoji].splice(existingIdx, 1);
+        } else {
+          reactions[emoji].push(user.username);
+        }
+
+        io.to(`channel:${channelId}`).emit("chat:reaction:updated", {
+          messageId,
+          channelId,
+          reactions,
+        });
+      } catch (err) {
+        console.error("Error toggling reaction:", err);
+      }
+    });
+
+    // -------------------------------------------------------------------------
+    // Phase 7: Voice Calling & Signaling
+    // -------------------------------------------------------------------------
+    // Join a Voice Room
+    socket.on("voice:room:join", (data: { roomName: string; muted?: boolean; deafened?: boolean }) => {
+      try {
+        const { roomName, muted = false, deafened = false } = data;
+        if (!roomName) return;
+
+        socket.join(`voice:${roomName}`);
+
+        if (!voiceRooms.has(roomName)) {
+          voiceRooms.set(roomName, new Map());
+        }
+
+        const roomMap = voiceRooms.get(roomName)!;
+        roomMap.set(user.id, {
+          id: user.id,
+          username: user.username,
+          socketId: socket.id,
+          muted,
+          deafened,
+          isSpeaking: false,
+        });
+
+        // Broadcast current participants in room
+        const participants = Array.from(roomMap.values());
+        io.to(`voice:${roomName}`).emit("voice:room:participants", {
+          roomName,
+          participants,
+        });
+      } catch (err) {
+        console.error("Voice room join error:", err);
+      }
+    });
+
+    // Leave a Voice Room
+    socket.on("voice:room:leave", (data: { roomName: string }) => {
+      try {
+        const { roomName } = data;
+        if (!roomName || !voiceRooms.has(roomName)) return;
+
+        socket.leave(`voice:${roomName}`);
+        const roomMap = voiceRooms.get(roomName)!;
+        roomMap.delete(user.id);
+
+        const participants = Array.from(roomMap.values());
+        io.to(`voice:${roomName}`).emit("voice:room:participants", {
+          roomName,
+          participants,
+        });
+      } catch (err) {
+        console.error("Voice room leave error:", err);
+      }
+    });
+
+    // Speaking Indicator
+    socket.on("voice:speaking", (data: { roomName: string; isSpeaking: boolean }) => {
+      try {
+        const { roomName, isSpeaking } = data;
+        if (!roomName || !voiceRooms.has(roomName)) return;
+
+        const roomMap = voiceRooms.get(roomName)!;
+        const participant = roomMap.get(user.id);
+        if (participant) {
+          participant.isSpeaking = isSpeaking;
+          socket.to(`voice:${roomName}`).emit("voice:speaking:update", {
+            roomName,
+            userId: user.id,
+            username: user.username,
+            isSpeaking,
+          });
+        }
+      } catch (err) {
+        console.error("Voice speaking error:", err);
+      }
+    });
+
+    // Voice State Update (Mute/Deafen)
+    socket.on("voice:state:update", (data: { roomName: string; muted: boolean; deafened: boolean }) => {
+      try {
+        const { roomName, muted, deafened } = data;
+        if (!roomName || !voiceRooms.has(roomName)) return;
+
+        const roomMap = voiceRooms.get(roomName)!;
+        const participant = roomMap.get(user.id);
+        if (participant) {
+          participant.muted = muted;
+          participant.deafened = deafened;
+          socket.to(`voice:${roomName}`).emit("voice:state:changed", {
+            roomName,
+            userId: user.id,
+            muted,
+            deafened,
+          });
+        }
+      } catch (err) {
+        console.error("Voice state error:", err);
+      }
+    });
+
+    // Direct Friend Voice Call Signaling
+    socket.on("voice:call:start", (data: { recipientId: string; roomName: string }) => {
+      try {
+        const { recipientId, roomName } = data;
+        const recipientSockets = onlineUsers.get(recipientId);
+        if (recipientSockets) {
+          for (const sId of recipientSockets) {
+            io.to(sId).emit("voice:call:incoming", {
+              callerId: user.id,
+              callerUsername: user.username,
+              roomName,
+            });
+          }
+        }
+      } catch (err) {
+        console.error("Call start error:", err);
+      }
+    });
+
+    socket.on("voice:call:accept", (data: { callerId: string; roomName: string }) => {
+      try {
+        const { callerId, roomName } = data;
+        const callerSockets = onlineUsers.get(callerId);
+        if (callerSockets) {
+          for (const sId of callerSockets) {
+            io.to(sId).emit("voice:call:accepted", {
+              recipientId: user.id,
+              recipientUsername: user.username,
+              roomName,
+            });
+          }
+        }
+      } catch (err) {
+        console.error("Call accept error:", err);
+      }
+    });
+
+    socket.on("voice:call:decline", (data: { callerId: string }) => {
+      try {
+        const { callerId } = data;
+        const callerSockets = onlineUsers.get(callerId);
+        if (callerSockets) {
+          for (const sId of callerSockets) {
+            io.to(sId).emit("voice:call:declined", {
+              recipientId: user.id,
+              recipientUsername: user.username,
+            });
+          }
+        }
+      } catch (err) {
+        console.error("Call decline error:", err);
+      }
+    });
+
+    socket.on("voice:call:end", (data: { roomName: string; counterpartId?: string }) => {
+      try {
+        const { roomName, counterpartId } = data;
+        io.to(`voice:${roomName}`).emit("voice:call:ended", { roomName });
+        if (counterpartId) {
+          const cpSockets = onlineUsers.get(counterpartId);
+          if (cpSockets) {
+            for (const sId of cpSockets) {
+              io.to(sId).emit("voice:call:ended", { roomName });
+            }
+          }
+        }
+      } catch (err) {
+        console.error("Call end error:", err);
+      }
+    });
+
     // Disconnect cleanup
     socket.on("disconnect", () => {
-      // Remove from queue
+      // Remove from matchmaking queue
       const qIdx = matchmakingQueue.findIndex((q) => q.socketId === socket.id);
       if (qIdx !== -1) matchmakingQueue.splice(qIdx, 1);
+
+      // Cleanup voice rooms
+      for (const [roomName, roomMap] of voiceRooms.entries()) {
+        if (roomMap.has(user.id) && roomMap.get(user.id)?.socketId === socket.id) {
+          roomMap.delete(user.id);
+          const participants = Array.from(roomMap.values());
+          io.to(`voice:${roomName}`).emit("voice:room:participants", {
+            roomName,
+            participants,
+          });
+        }
+      }
 
       // Presence tracking
       if (onlineUsers.has(user.id)) {

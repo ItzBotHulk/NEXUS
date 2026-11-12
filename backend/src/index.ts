@@ -9,6 +9,8 @@ import problemsRoutes from "./routes/problems.routes.js";
 import executionRoutes from "./routes/execution.routes.js";
 import leaderboardRoutes from "./routes/leaderboard.routes.js";
 import userRoutes from "./routes/user.routes.js";
+import communityRoutes from "./routes/community.routes.js";
+import voiceRoutes from "./routes/voice.routes.js";
 import { setupSocketServer } from "./realtime/socket.js";
 
 dotenv.config();
@@ -45,6 +47,8 @@ app.use("/api/problems", problemsRoutes);
 app.use("/api/execution", executionRoutes);
 app.use("/api/leaderboard", leaderboardRoutes);
 app.use("/api/user", userRoutes);
+app.use("/api/communities", communityRoutes);
+app.use("/api/voice", voiceRoutes);
 
 // Initialize Socket.io Realtime Server
 const io = setupSocketServer(server);
