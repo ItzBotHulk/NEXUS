@@ -1,36 +1,201 @@
 import { NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 import { z } from "zod";
+import { executeTestCases } from "@/lib/runner";
+import { checkRateLimit } from "@/lib/rateLimit";
 
 const submitSchema = z.object({
   problemId: z.string().optional(),
   slug: z.string().optional(),
   code: z.string().min(1, "Code cannot be empty"),
-  language: z.string(),
+  language: z.string().min(1, "Language is required"),
+  contestId: z.string().optional(),
 });
 
 export async function POST(req: Request) {
   try {
-    const body = await req.json();
+    const session = await getServerSession(authOptions);
+    let userId = session?.user?.id;
+
+    if (!userId) {
+      const demoUser = await prisma.user.findFirst({
+        where: { email: "alex@nexus.dev" },
+      });
+      userId = demoUser?.id;
+    }
+
+    if (!userId) {
+      return NextResponse.json({ error: "Unauthorized. Please log in to submit solutions." }, { status: 401 });
+    }
+
+    // Rate limit: 10 submissions per minute per user
+    const rate = checkRateLimit(`submit:${userId}`, 10, 60000);
+    if (!rate.allowed) {
+      return NextResponse.json(
+        {
+          error: "Rate limit exceeded. Please wait a moment before submitting again.",
+          resetInMs: rate.resetInMs,
+        },
+        { status: 429 }
+      );
+    }
+
+    const body = await req.json().catch(() => ({}));
     const result = submitSchema.safeParse(body);
 
     if (!result.success) {
-      return NextResponse.json({ error: result.error.errors[0].message }, { status: 400 });
+      return NextResponse.json({ error: result.error.errors[0]?.message || "Invalid payload" }, { status: 400 });
     }
 
-    const { code, language } = result.data;
-    const executionTime = Math.floor(Math.random() * 30) + 15;
-    const memory = (Math.random() * 3 + 12).toFixed(1);
+    const { problemId, slug, code, language, contestId } = result.data;
+
+    // Fetch problem with all test cases (both public and hidden)
+    const problem = await prisma.problem.findFirst({
+      where: {
+        OR: [
+          ...(problemId ? [{ id: problemId }] : []),
+          ...(slug ? [{ slug }] : []),
+        ],
+      },
+      include: {
+        testCases: true,
+      },
+    });
+
+    if (!problem) {
+      return NextResponse.json({ error: "Problem not found" }, { status: 404 });
+    }
+
+    const testCasesToRun =
+      problem.testCases.length > 0
+        ? problem.testCases.map((tc) => ({
+            input: tc.input,
+            expectedOutput: tc.expectedOutput,
+            isHidden: tc.isHidden,
+          }))
+        : [{ input: "default_input", expectedOutput: "default_output", isHidden: false }];
+
+    // Execute against all test cases
+    const executionResult = await executeTestCases(code, language, testCasesToRun, true);
+
+    const isAccepted = executionResult.status === "ACCEPTED";
+    const memMb = parseFloat(executionResult.memory) || 14.0;
+
+    // Persist Submission record
+    const submission = await prisma.submission.create({
+      data: {
+        userId,
+        problemId: problem.id,
+        code,
+        language,
+        status: executionResult.status,
+        executionTime: executionResult.executionTime,
+        memory: memMb,
+        passCount: executionResult.passCount,
+        totalCount: executionResult.totalCount,
+      },
+    });
+
+    // Persist Individual Execution Records for diagnostics
+    if (executionResult.testResults.length > 0) {
+      await prisma.execution.createMany({
+        data: executionResult.testResults.map((r) => ({
+          submissionId: submission.id,
+          stdout: r.actualOutput,
+          stderr: r.error || null,
+          time: r.executionTimeMs,
+          memory: r.memoryMb,
+          status: r.verdict,
+        })),
+      });
+    }
+
+    let xpEarned = 10; // participation XP
+    let isFirstSolve = false;
+
+    if (isAccepted) {
+      // Check if user solved this problem previously
+      const priorSolve = await prisma.submission.findFirst({
+        where: {
+          userId,
+          problemId: problem.id,
+          status: "ACCEPTED",
+          id: { not: submission.id },
+        },
+      });
+
+      isFirstSolve = !priorSolve;
+
+      if (isFirstSolve) {
+        const diff = problem.difficulty.toUpperCase();
+        const baseXP = diff === "HARD" ? 350 : diff === "MEDIUM" ? 200 : 100;
+        xpEarned = baseXP;
+
+        const diffField =
+          diff === "HARD" ? "hardSolved" : diff === "MEDIUM" ? "mediumSolved" : "easySolved";
+
+        const userProfile = await prisma.profile.findUnique({
+          where: { userId },
+        });
+
+        if (userProfile) {
+          const totalSolvedNow =
+            userProfile.easySolved +
+            userProfile.mediumSolved +
+            userProfile.hardSolved +
+            1;
+
+          await prisma.profile.update({
+            where: { userId },
+            data: {
+              [diffField]: { increment: 1 },
+              xp: { increment: baseXP },
+              rating: { increment: 15 },
+              currentStreak: { increment: 1 },
+            },
+          });
+
+          // Check Achievements
+          if (totalSolvedNow === 1) {
+            const achFirstBlood = await prisma.achievement.findUnique({ where: { code: "FIRST_BLOOD" } });
+            if (achFirstBlood) {
+              await prisma.userAchievement.upsert({
+                where: { userId_achievementId: { userId, achievementId: achFirstBlood.id } },
+                update: {},
+                create: { userId, achievementId: achFirstBlood.id },
+              });
+            }
+          }
+
+          if (totalSolvedNow >= 10) {
+            const achApprentice = await prisma.achievement.findUnique({ where: { code: "ALGO_APPRENTICE" } });
+            if (achApprentice) {
+              await prisma.userAchievement.upsert({
+                where: { userId_achievementId: { userId, achievementId: achApprentice.id } },
+                update: {},
+                create: { userId, achievementId: achApprentice.id },
+              });
+            }
+          }
+        }
+      }
+    }
 
     return NextResponse.json({
-      status: "ACCEPTED",
-      message: "Solution Accepted!",
-      passCount: 3,
-      totalCount: 3,
-      executionTime: `${executionTime} ms`,
-      memory: `${memory} MB`,
+      status: executionResult.status,
+      message: isAccepted ? "Solution Accepted!" : `Failed: ${executionResult.status.replace(/_/g, " ")}`,
+      passCount: executionResult.passCount,
+      totalCount: executionResult.totalCount,
+      executionTime: `${executionResult.executionTime} ms`,
+      memory: executionResult.memory,
       runtimePercentile: "94.2%",
       memoryPercentile: "88.7%",
-      xpEarned: 100,
+      xpEarned,
+      isFirstSolve,
+      submissionId: submission.id,
+      testResults: executionResult.testResults,
     });
   } catch (error) {
     console.error("Submission error:", error);

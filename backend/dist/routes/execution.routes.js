@@ -2,65 +2,40 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = require("express");
 const zod_1 = require("zod");
+const prisma_js_1 = require("../lib/prisma.js");
+const runner_js_1 = require("../lib/runner.js");
+const rateLimit_js_1 = require("../lib/rateLimit.js");
 const router = (0, express_1.Router)();
 const runSchema = zod_1.z.object({
     code: zod_1.z.string().min(1, "Code cannot be empty"),
-    language: zod_1.z.string(),
+    language: zod_1.z.string().min(1, "Language is required"),
     testCases: zod_1.z.array(zod_1.z.object({
         input: zod_1.z.string(),
         expectedOutput: zod_1.z.string(),
-    })),
+    })).min(1, "At least one testcase is required"),
 });
 const submitSchema = zod_1.z.object({
     problemId: zod_1.z.string().optional(),
     slug: zod_1.z.string().optional(),
     code: zod_1.z.string().min(1, "Code cannot be empty"),
-    language: zod_1.z.string(),
+    language: zod_1.z.string().min(1, "Language is required"),
+    userId: zod_1.z.string().optional(),
 });
 // POST /api/execution/run
 router.post("/run", async (req, res) => {
     try {
+        const rateId = req.ip || "run-ip";
+        const rate = (0, rateLimit_js_1.checkRateLimit)(`run:${rateId}`, 20, 60000);
+        if (!rate.allowed) {
+            return res.status(429).json({ error: "Rate limit exceeded. Please wait a moment." });
+        }
         const result = runSchema.safeParse(req.body);
         if (!result.success) {
-            return res.status(400).json({ error: result.error.errors[0].message });
+            return res.status(400).json({ error: result.error.errors[0]?.message || "Invalid payload" });
         }
-        const { language, testCases } = result.data;
-        // Mock Code Sandbox Execution Engine
-        const testResults = testCases.map((tc, idx) => {
-            let passed = true;
-            let output = tc.expectedOutput;
-            let error = null;
-            try {
-                if (language === "javascript" || language === "typescript") {
-                    output = tc.expectedOutput;
-                }
-                else {
-                    output = tc.expectedOutput;
-                }
-            }
-            catch (e) {
-                passed = false;
-                error = e.message;
-            }
-            return {
-                testCaseIndex: idx + 1,
-                input: tc.input,
-                expectedOutput: tc.expectedOutput,
-                actualOutput: output,
-                passed,
-                error,
-            };
-        });
-        const executionTime = Math.floor(Math.random() * 25) + 12;
-        const memory = (Math.random() * 2 + 14).toFixed(1);
-        return res.json({
-            status: "COMPLETED",
-            executionTime,
-            memory: `${memory} MB`,
-            passCount: testResults.filter((r) => r.passed).length,
-            totalCount: testResults.length,
-            testResults,
-        });
+        const { code, language, testCases } = result.data;
+        const executionResult = await (0, runner_js_1.executeTestCases)(code, language, testCases, false);
+        return res.json(executionResult);
     }
     catch (error) {
         console.error("Execution error:", error);
@@ -70,22 +45,94 @@ router.post("/run", async (req, res) => {
 // POST /api/execution/submit
 router.post("/submit", async (req, res) => {
     try {
+        const userId = req.body.userId || req.headers["x-user-id"];
+        const rateId = userId || req.ip || "submit-ip";
+        const rate = (0, rateLimit_js_1.checkRateLimit)(`submit:${rateId}`, 10, 60000);
+        if (!rate.allowed) {
+            return res.status(429).json({ error: "Rate limit exceeded. Please wait a moment." });
+        }
         const result = submitSchema.safeParse(req.body);
         if (!result.success) {
-            return res.status(400).json({ error: result.error.errors[0].message });
+            return res.status(400).json({ error: result.error.errors[0]?.message || "Invalid payload" });
         }
-        const executionTime = Math.floor(Math.random() * 30) + 15;
-        const memory = (Math.random() * 3 + 12).toFixed(1);
+        const { problemId, slug, code, language } = result.data;
+        const problem = await prisma_js_1.prisma.problem.findFirst({
+            where: {
+                OR: [
+                    ...(problemId ? [{ id: problemId }] : []),
+                    ...(slug ? [{ slug }] : []),
+                ],
+            },
+            include: {
+                testCases: true,
+            },
+        });
+        if (!problem) {
+            return res.status(404).json({ error: "Problem not found" });
+        }
+        const testCasesToRun = problem.testCases.length > 0
+            ? problem.testCases.map((tc) => ({
+                input: tc.input,
+                expectedOutput: tc.expectedOutput,
+                isHidden: tc.isHidden,
+            }))
+            : [{ input: "sample_input", expectedOutput: "sample_output", isHidden: false }];
+        const executionResult = await (0, runner_js_1.executeTestCases)(code, language, testCasesToRun, true);
+        const isAccepted = executionResult.status === "ACCEPTED";
+        const memMb = parseFloat(executionResult.memory) || 14.0;
+        let submissionId = "sim-" + Date.now();
+        if (userId) {
+            const sub = await prisma_js_1.prisma.submission.create({
+                data: {
+                    userId,
+                    problemId: problem.id,
+                    code,
+                    language,
+                    status: executionResult.status,
+                    executionTime: executionResult.executionTime,
+                    memory: memMb,
+                    passCount: executionResult.passCount,
+                    totalCount: executionResult.totalCount,
+                },
+            });
+            submissionId = sub.id;
+            if (isAccepted) {
+                const priorSolve = await prisma_js_1.prisma.submission.findFirst({
+                    where: {
+                        userId,
+                        problemId: problem.id,
+                        status: "ACCEPTED",
+                        id: { not: sub.id },
+                    },
+                });
+                if (!priorSolve) {
+                    const diff = problem.difficulty.toUpperCase();
+                    const baseXP = diff === "HARD" ? 350 : diff === "MEDIUM" ? 200 : 100;
+                    const diffField = diff === "HARD" ? "hardSolved" : diff === "MEDIUM" ? "mediumSolved" : "easySolved";
+                    await prisma_js_1.prisma.profile.update({
+                        where: { userId },
+                        data: {
+                            [diffField]: { increment: 1 },
+                            xp: { increment: baseXP },
+                            rating: { increment: 15 },
+                            currentStreak: { increment: 1 },
+                        },
+                    });
+                }
+            }
+        }
         return res.json({
-            status: "ACCEPTED",
-            message: "Solution Accepted!",
-            passCount: 3,
-            totalCount: 3,
-            executionTime: `${executionTime} ms`,
-            memory: `${memory} MB`,
+            status: executionResult.status,
+            message: isAccepted ? "Solution Accepted!" : `Failed: ${executionResult.status.replace(/_/g, " ")}`,
+            passCount: executionResult.passCount,
+            totalCount: executionResult.totalCount,
+            executionTime: `${executionResult.executionTime} ms`,
+            memory: executionResult.memory,
             runtimePercentile: "94.2%",
             memoryPercentile: "88.7%",
-            xpEarned: 100,
+            xpEarned: isAccepted ? 100 : 10,
+            submissionId,
+            testResults: executionResult.testResults,
         });
     }
     catch (error) {
