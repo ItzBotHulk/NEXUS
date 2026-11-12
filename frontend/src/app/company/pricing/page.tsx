@@ -1,6 +1,9 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
 import {
   Trophy,
   CheckCircle2,
@@ -13,13 +16,52 @@ import {
   HelpCircle,
   Clock,
   Filter,
+  Loader2,
 } from "lucide-react";
 import { LandingNavbar } from "@/components/landing/Navbar";
 import { LandingFooter } from "@/components/landing/Footer";
 
 export default function CompanyPricingPage() {
+  const { data: session } = useSession();
+  const router = useRouter();
+  const [loadingTier, setLoadingTier] = useState<string | null>(null);
+
+  const handleCheckout = async (tierKey: "SPRINT" | "PRO" | "ENTERPRISE") => {
+    if (!session?.user) {
+      router.push(`/login?callbackUrl=/company/pricing`);
+      return;
+    }
+
+    if ((session.user as { role?: string }).role !== "COMPANY") {
+      router.push("/company/dashboard");
+      return;
+    }
+
+    try {
+      setLoadingTier(tierKey);
+      const res = await fetch("/api/billing/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tier: tierKey }),
+      });
+
+      const data = await res.json();
+      if (res.ok && data.url) {
+        window.location.href = data.url;
+      } else {
+        alert(data.error || "Failed to start checkout");
+      }
+    } catch (err: any) {
+      console.error("Checkout error:", err);
+      alert("Failed to initiate checkout session");
+    } finally {
+      setLoadingTier(null);
+    }
+  };
+
   const tiers = [
     {
+      tierKey: "SPRINT" as const,
       name: "Single Sprint",
       tagline: "Ideal for early-stage startups and urgent single-role hires",
       price: "$149",
@@ -36,9 +78,9 @@ export default function CompanyPricingPage() {
         "Standard test-case pass rate analytics",
       ],
       ctaText: "Host Sprint Challenge",
-      ctaLink: "/register",
     },
     {
+      tierKey: "PRO" as const,
       name: "Pro Hiring Hackathon",
       tagline: "The gold standard for scaling engineering teams and hackathons",
       price: "$499",
@@ -57,9 +99,9 @@ export default function CompanyPricingPage() {
         "Direct interview request vouchers for top 10",
       ],
       ctaText: "Launch Pro Hackathon",
-      ctaLink: "/register",
     },
     {
+      tierKey: "ENTERPRISE" as const,
       name: "Enterprise Arena",
       tagline: "Continuous hiring pipeline with direct access to top 5% talent",
       price: "$1,299",
@@ -77,7 +119,6 @@ export default function CompanyPricingPage() {
         "Custom SLA & NDA agreement protection",
       ],
       ctaText: "Contact Enterprise Sales",
-      ctaLink: "/register",
     },
   ];
 
@@ -158,16 +199,25 @@ export default function CompanyPricingPage() {
               </div>
 
               <div>
-                <Link
-                  href={tier.ctaLink}
-                  className={`w-full py-3 px-4 rounded-xl text-sm font-bold transition-all duration-200 flex items-center justify-center gap-2 ${
+                <button
+                  onClick={() => handleCheckout(tier.tierKey)}
+                  disabled={loadingTier !== null}
+                  className={`w-full py-3 px-4 rounded-xl text-sm font-bold transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-50 ${
                     tier.highlight
                       ? "bg-gradient-to-r from-nexus-blue to-nexus-purple text-white hover:opacity-95 shadow-glow-purple"
                       : "bg-surface-border hover:bg-surface-border/80 text-white"
                   }`}
                 >
-                  {tier.ctaText} <ArrowRight className="w-4 h-4" />
-                </Link>
+                  {loadingTier === tier.tierKey ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" /> Redirecting to Checkout...
+                    </>
+                  ) : (
+                    <>
+                      {tier.ctaText} <ArrowRight className="w-4 h-4" />
+                    </>
+                  )}
+                </button>
                 <div className="text-center mt-2.5">
                   <span className="text-[11px] text-slate-400">
                     Full anti-cheat telemetry included
