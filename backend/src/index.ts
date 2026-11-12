@@ -11,6 +11,7 @@ import leaderboardRoutes from "./routes/leaderboard.routes.js";
 import userRoutes from "./routes/user.routes.js";
 import communityRoutes from "./routes/community.routes.js";
 import voiceRoutes from "./routes/voice.routes.js";
+import friendsRoutes from "./routes/friends.routes.js";
 import { setupSocketServer } from "./realtime/socket.js";
 
 dotenv.config();
@@ -49,6 +50,7 @@ app.use("/api/leaderboard", leaderboardRoutes);
 app.use("/api/user", userRoutes);
 app.use("/api/communities", communityRoutes);
 app.use("/api/voice", voiceRoutes);
+app.use("/api/friends", friendsRoutes);
 
 // Initialize Socket.io Realtime Server
 const io = setupSocketServer(server);

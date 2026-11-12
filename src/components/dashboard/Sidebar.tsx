@@ -9,6 +9,7 @@ import {
   Users,
   Trophy,
   User,
+  UserPlus,
   Terminal,
   LogOut,
   Briefcase,
@@ -65,6 +66,7 @@ export function DashboardSidebar() {
     { label: "Battle Arena", href: "/battle", icon: Swords },
     { label: "Opportunities", href: "/opportunities", icon: Briefcase },
     { label: "Communities", href: "/communities", icon: Users },
+    { label: "Friends", href: "/friends", icon: UserPlus },
     { label: "Leaderboard", href: "/leaderboard", icon: Trophy },
     { label: "My Profile", href: "/profile", icon: User },
   ];
