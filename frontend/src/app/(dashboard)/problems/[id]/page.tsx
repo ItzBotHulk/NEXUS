@@ -2,11 +2,11 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { ProblemStatement } from "@/components/editor/ProblemStatement";
 import { MonacoCodeEditor } from "@/components/editor/MonacoEditor";
 import { ConsolePanel } from "@/components/editor/ConsolePanel";
-import { Play, CheckCircle2, RotateCcw, ArrowLeft, Swords, Code2, AlertCircle, RefreshCw } from "lucide-react";
+import { Play, CheckCircle2, RotateCcw, ArrowLeft, Swords, Code2, AlertCircle, Trophy, Sparkles, Building2 } from "lucide-react";
 
 const defaultTemplates: Record<string, string> = {
   javascript: `// Write your solution here\nfunction solution() {\n  \n}\n`,
@@ -39,13 +39,18 @@ interface ProblemData {
 
 export default function ProblemStudioPage() {
   const params = useParams();
+  const searchParams = useSearchParams();
   const router = useRouter();
+
   const slug = (params?.id as string) || "";
+  const contestId = searchParams.get("contest") || "";
 
   const [problem, setProblem] = useState<ProblemData | null>(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const [contestData, setContestData] = useState<{ title: string; companyName: string } | null>(null);
 
   const [language, setLanguage] = useState("javascript");
   const [code, setCode] = useState("");
@@ -57,6 +62,22 @@ export default function ProblemStudioPage() {
     if (!slug) return;
     fetchProblemDetails(slug);
   }, [slug]);
+
+  useEffect(() => {
+    if (contestId) {
+      fetch(`/api/company/challenges/${contestId}`)
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (data?.challenge) {
+            setContestData({
+              title: data.challenge.title,
+              companyName: data.challenge.company?.name || "Verified Enterprise",
+            });
+          }
+        })
+        .catch(() => {});
+    }
+  }, [contestId]);
 
   const fetchProblemDetails = async (problemSlug: string) => {
     setLoading(true);
@@ -75,7 +96,6 @@ export default function ProblemStudioPage() {
       const data: ProblemData = await res.json();
       setProblem(data);
 
-      // Determine initial starter code
       const templates = data.starterCode || defaultTemplates;
       setCode(templates[language] || defaultTemplates[language] || "// Write code here");
     } catch (err: any) {
@@ -106,7 +126,6 @@ export default function ProblemStudioPage() {
     setExecuting(true);
     setSubmissionResult(null);
 
-    // Filter public sample test cases
     const sampleTests = (problem.testCases || [])
       .filter((tc) => !tc.isHidden)
       .map((tc) => ({
@@ -151,6 +170,7 @@ export default function ProblemStudioPage() {
           slug: problem.slug,
           code,
           language,
+          contestId: contestId || undefined,
         }),
       });
       const data = await res.json();
@@ -226,11 +246,29 @@ export default function ProblemStudioPage() {
 
   return (
     <div className="h-[calc(100vh-6rem)] flex flex-col space-y-4">
+      {/* Contest Context Banner */}
+      {contestId && contestData && (
+        <div className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-nexus-purple/20 via-nexus-blue/20 to-emerald-500/10 border border-nexus-purple/30 flex items-center justify-between text-xs">
+          <div className="flex items-center gap-2">
+            <Trophy className="w-4 h-4 text-amber-400 animate-pulse" />
+            <span className="text-white font-bold">
+              Contest Mode: <span className="text-nexus-cyan">{contestData.title}</span> ({contestData.companyName})
+            </span>
+          </div>
+          <Link
+            href={`/opportunities/contest/${contestId}`}
+            className="text-[11px] font-bold text-nexus-purpleGlow hover:underline flex items-center gap-1 font-mono"
+          >
+            ← Return to Contest Scoreboard
+          </Link>
+        </div>
+      )}
+
       {/* Studio Top Control Header */}
       <div className="flex flex-wrap items-center justify-between gap-4 pb-3 border-b border-surface-border">
         <div className="flex items-center gap-3">
           <Link
-            href="/problems"
+            href={contestId ? `/opportunities/contest/${contestId}` : "/problems"}
             className="p-2 rounded-xl bg-surface-card hover:bg-surface-hover border border-surface-border text-slate-400 hover:text-white transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
@@ -294,7 +332,7 @@ export default function ProblemStudioPage() {
             className="px-5 py-1.5 rounded-xl text-xs font-extrabold text-white bg-gradient-to-r from-nexus-purple to-nexus-blue hover:opacity-95 shadow-glow-purple flex items-center gap-1.5 transition-all hover:scale-105 disabled:opacity-50"
           >
             <CheckCircle2 className="w-3.5 h-3.5 text-emerald-300" />
-            {executing && !runResult ? "Evaluating..." : "Submit"}
+            {executing && !runResult ? "Evaluating..." : contestId ? "Submit to Contest" : "Submit"}
           </button>
         </div>
       </div>

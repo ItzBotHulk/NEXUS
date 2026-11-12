@@ -51,6 +51,41 @@ export async function POST(req: Request) {
 
     const { problemId, slug, code, language, contestId } = result.data;
 
+    // Validate contest context if provided
+    let participantRecord: any = null;
+    let challengeRecord: any = null;
+
+    if (contestId) {
+      challengeRecord = await prisma.companyChallenge.findUnique({
+        where: { id: contestId },
+      });
+
+      if (!challengeRecord) {
+        return NextResponse.json({ error: "Contest not found" }, { status: 404 });
+      }
+
+      if (challengeRecord.status === "COMPLETED") {
+        return NextResponse.json({ error: "This contest has ended. Submissions are closed." }, { status: 400 });
+      }
+
+      // Check registration
+      participantRecord = await prisma.challengeParticipant.findUnique({
+        where: {
+          challengeId_userId: {
+            challengeId: contestId,
+            userId,
+          },
+        },
+      });
+
+      if (!participantRecord) {
+        return NextResponse.json(
+          { error: "You are not registered for this contest. Register via Opportunities Hub first." },
+          { status: 403 }
+        );
+      }
+    }
+
     // Fetch problem with all test cases (both public and hidden)
     const problem = await prisma.problem.findFirst({
       where: {
@@ -110,6 +145,60 @@ export async function POST(req: Request) {
           status: r.verdict,
         })),
       });
+    }
+
+    // CONTEST SCORING LOGIC
+    let contestStats: { score: number; problemsSolved: number } | null = null;
+    if (participantRecord && contestId) {
+      try {
+        let subsMap: Record<string, any> = {};
+        try {
+          subsMap = JSON.parse(participantRecord.codeSubmissions || "{}");
+        } catch {
+          subsMap = {};
+        }
+
+        const problemScore = Math.round(
+          (executionResult.passCount / Math.max(1, executionResult.totalCount)) * 100
+        );
+        const prevBest = subsMap[problem.id]?.score || 0;
+
+        subsMap[problem.id] = {
+          code,
+          language,
+          status: executionResult.status,
+          passCount: executionResult.passCount,
+          totalCount: executionResult.totalCount,
+          score: Math.max(prevBest, problemScore),
+          submittedAt: new Date().toISOString(),
+        };
+
+        const totalScore = Object.values(subsMap).reduce(
+          (sum: number, item: any) => sum + (item.score || 0),
+          0
+        );
+        const solvedCount = Object.values(subsMap).filter(
+          (item: any) => item.status === "ACCEPTED"
+        ).length;
+
+        const updatedParticipant = await prisma.challengeParticipant.update({
+          where: { id: participantRecord.id },
+          data: {
+            score: totalScore,
+            problemsSolved: solvedCount,
+            codeSubmissions: JSON.stringify(subsMap),
+            status: "IN_PROGRESS",
+            timeTakenSeconds: { increment: Math.max(1, Math.round(executionResult.executionTime / 1000)) },
+          },
+        });
+
+        contestStats = {
+          score: updatedParticipant.score,
+          problemsSolved: updatedParticipant.problemsSolved,
+        };
+      } catch (contestErr) {
+        console.error("Contest scoring error:", contestErr);
+      }
     }
 
     let xpEarned = 10; // participation XP
@@ -196,6 +285,7 @@ export async function POST(req: Request) {
       isFirstSolve,
       submissionId: submission.id,
       testResults: executionResult.testResults,
+      contestStats,
     });
   } catch (error) {
     console.error("Submission error:", error);
