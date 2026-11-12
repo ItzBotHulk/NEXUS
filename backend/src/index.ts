@@ -1,7 +1,14 @@
 import express from "express";
 import http from "http";
 import cors from "cors";
-import dotenv from "dotenv";
+import { env } from "./config/env.js";
+import { prisma } from "./lib/prisma.js";
+import {
+  securityHeaders,
+  requestLogger,
+  apiRateLimiter,
+  getCorsOrigin,
+} from "./middleware/security.js";
 
 import authRoutes from "./routes/auth.routes.js";
 import companyRoutes from "./routes/company.routes.js";
@@ -14,31 +21,62 @@ import voiceRoutes from "./routes/voice.routes.js";
 import friendsRoutes from "./routes/friends.routes.js";
 import { setupSocketServer } from "./realtime/socket.js";
 
-dotenv.config();
-
 const app = express();
 const server = http.createServer(app);
-const PORT = process.env.PORT || 5000;
+const PORT = env.PORT;
 
-// CORS setup to allow frontend requests (from localhost:3000, Vercel deployments, or all origins)
+// Security Headers & Request Logging
+app.use(securityHeaders);
+app.use(requestLogger);
+
+// CORS Lockdown
 app.use(
   cors({
-    origin: (origin, callback) => {
-      callback(null, true);
-    },
+    origin: getCorsOrigin,
     credentials: true,
   })
 );
 
 app.use(express.json());
 
-// Health Check Endpoint
+// Apply rate limiter to /api/ routes
+app.use("/api/", apiRateLimiter);
+
+// Liveness Probe
 app.get("/health", (_req, res) => {
   res.json({
     status: "healthy",
     service: "NEXUS Core Backend (REST + Socket.io)",
+    uptime: Math.round(process.uptime()),
     timestamp: new Date().toISOString(),
   });
+});
+
+// Readiness Probe (Deep DB & Environment Check)
+app.get("/ready", async (_req, res) => {
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    const mem = process.memoryUsage();
+
+    res.json({
+      status: "ready",
+      database: "connected",
+      uptimeSeconds: Math.round(process.uptime()),
+      memory: {
+        rssMb: Math.round(mem.rss / 1024 / 1024),
+        heapUsedMb: Math.round(mem.heapUsed / 1024 / 1024),
+      },
+      nodeVersion: process.version,
+      runnerProvider: env.RUNNER_PROVIDER,
+      timestamp: new Date().toISOString(),
+    });
+  } catch (err: any) {
+    res.status(503).json({
+      status: "not_ready",
+      database: "disconnected",
+      error: err?.message || "Database connection check failed",
+    });
+  }
 });
 
 // Mount API routes
@@ -60,9 +98,24 @@ app.use((_req, res) => {
   res.status(404).json({ error: "API route not found" });
 });
 
+// Render Free Tier Keep-Alive Strategy (prevents spin-down every 14 mins if enabled)
+if (env.KEEP_ALIVE && env.SELF_URL) {
+  const PING_INTERVAL = 14 * 60 * 1000;
+  setInterval(async () => {
+    try {
+      const pingUrl = `${env.SELF_URL}/health`;
+      await fetch(pingUrl);
+      console.log(`[Keep-Alive] Pinged ${pingUrl} to prevent instance cold sleep`);
+    } catch (err) {
+      console.error("[Keep-Alive] Ping failed:", err);
+    }
+  }, PING_INTERVAL);
+}
+
 server.listen(PORT, () => {
   console.log(`🚀 NEXUS Backend server running on port ${PORT}`);
-  console.log(`⚡ Health check: http://localhost:${PORT}/health`);
+  console.log(`⚡ Liveness: http://localhost:${PORT}/health`);
+  console.log(`🔍 Readiness: http://localhost:${PORT}/ready`);
   console.log(`⚔️ Socket.io realtime ready on ws://localhost:${PORT}`);
 });
 
