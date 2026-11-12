@@ -242,5 +242,39 @@ companyRouter.post("/challenges", async (req: Request, res: Response) => {
   }
 });
 
+// PATCH /api/company/profile - update company details
+companyRouter.patch("/profile", async (req: Request, res: Response) => {
+  try {
+    const userId = req.body.userId || (req.headers["x-user-id"] as string);
+    if (!userId) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+
+    const company = await prisma.company.findUnique({ where: { userId } });
+    if (!company) {
+      return res.status(403).json({ error: "Only companies can update company profile" });
+    }
+
+    const { name, industry, website, companySize, description, logo } = req.body;
+
+    const updated = await prisma.company.update({
+      where: { id: company.id },
+      data: {
+        ...(name ? { name } : {}),
+        ...(industry ? { industry } : {}),
+        ...(website !== undefined ? { website } : {}),
+        ...(companySize ? { companySize } : {}),
+        ...(description !== undefined ? { description } : {}),
+        ...(logo !== undefined ? { logo } : {}),
+      },
+    });
+
+    return res.json({ message: "Company profile updated", company: updated });
+  } catch (err) {
+    console.error("Update company profile error:", err);
+    return res.status(500).json({ error: "Internal server error" });
+  }
+});
+
 export default companyRouter;
 

@@ -1,8 +1,13 @@
 import { NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
 export async function GET() {
   try {
+    const session = await getServerSession(authOptions);
+    const currentUserEmail = session?.user?.email;
+
     const profiles = await prisma.profile.findMany({
       include: {
         user: {
@@ -14,7 +19,7 @@ export async function GET() {
         },
       },
       orderBy: { rating: "desc" },
-      take: 20,
+      take: 50,
     });
 
     const leaderboard = profiles.map((p, idx) => ({
@@ -25,7 +30,7 @@ export async function GET() {
       wins: p.battlesWon,
       solved: p.easySolved + p.mediumSolved + p.hardSolved,
       xp: `${p.xp.toLocaleString()} XP`,
-      isUser: p.user.email === "alex@nexus.dev",
+      isUser: Boolean(currentUserEmail && p.user.email === currentUserEmail),
     }));
 
     return NextResponse.json(leaderboard);

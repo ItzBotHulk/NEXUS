@@ -8,18 +8,53 @@ export async function GET() {
     const session = await getServerSession(authOptions);
     const userEmail = session?.user?.email || "alex@nexus.dev";
 
-    const user = await prisma.user.findUnique({
+    let user = await prisma.user.findUnique({
       where: { email: userEmail },
       include: {
         profile: true,
         achievements: {
           include: { achievement: true },
         },
+        _count: {
+          select: { submissions: true },
+        },
       },
     });
 
     if (!user) {
+      // Fallback demo user if not logged in
+      user = await prisma.user.findFirst({
+        where: { role: "USER" },
+        include: {
+          profile: true,
+          achievements: {
+            include: { achievement: true },
+          },
+          _count: {
+            select: { submissions: true },
+          },
+        },
+      });
+    }
+
+    if (!user) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
+    }
+
+    // Ensure profile exists
+    if (!user.profile) {
+      const newProfile = await prisma.profile.create({
+        data: {
+          userId: user.id,
+          bio: "Competitive Coder on NEXUS.",
+          country: "Global",
+          languages: "JavaScript,Python,C++",
+          currentRank: "BRONZE",
+          rating: 1200,
+          xp: 0,
+        },
+      });
+      user = { ...user, profile: newProfile };
     }
 
     return NextResponse.json(user);
