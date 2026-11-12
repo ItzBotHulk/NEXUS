@@ -5,6 +5,8 @@ import { prisma } from "@/lib/prisma";
 import { z } from "zod";
 import { executeTestCases } from "@/lib/runner";
 import { checkRateLimit } from "@/lib/rateLimit";
+import { checkAndUnlockAchievements } from "@/lib/achievements";
+import { evaluateSentinel } from "@/lib/sentinel";
 
 const submitSchema = z.object({
   problemId: z.string().optional(),
@@ -12,6 +14,7 @@ const submitSchema = z.object({
   code: z.string().min(1, "Code cannot be empty"),
   language: z.string().min(1, "Language is required"),
   contestId: z.string().optional(),
+  antiCheat: z.any().optional(),
 });
 
 export async function POST(req: Request) {
@@ -49,7 +52,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: result.error.errors[0]?.message || "Invalid payload" }, { status: 400 });
     }
 
-    const { problemId, slug, code, language, contestId } = result.data;
+    const { problemId, slug, code, language, contestId, antiCheat } = result.data;
 
     // Validate contest context if provided
     let participantRecord: any = null;
@@ -163,6 +166,27 @@ export async function POST(req: Request) {
         );
         const prevBest = subsMap[problem.id]?.score || 0;
 
+        // Evaluate Anti-Cheat Sentinel & Plagiarism against peer submissions
+        let peerCodes: string[] = [];
+        try {
+          const peerParticipants = await prisma.challengeParticipant.findMany({
+            where: {
+              challengeId: contestId,
+              userId: { not: userId },
+            },
+          });
+          for (const p of peerParticipants) {
+            try {
+              const pMap = JSON.parse(p.codeSubmissions || "{}");
+              if (pMap[problem.id]?.code) {
+                peerCodes.push(pMap[problem.id].code);
+              }
+            } catch {}
+          }
+        } catch {}
+
+        const sentinelReport = evaluateSentinel(antiCheat || {}, code, peerCodes);
+
         subsMap[problem.id] = {
           code,
           language,
@@ -171,6 +195,27 @@ export async function POST(req: Request) {
           totalCount: executionResult.totalCount,
           score: Math.max(prevBest, problemScore),
           submittedAt: new Date().toISOString(),
+          antiCheat: sentinelReport,
+        };
+
+        // Recalculate candidate overall Sentinel summary
+        const allProblemSentinels = Object.entries(subsMap)
+          .filter(([k, v]: any) => k !== "_sentinelSummary" && v?.antiCheat)
+          .map(([_, v]: any) => v.antiCheat);
+
+        const highestRisk = allProblemSentinels.reduce(
+          (max: number, s: any) => Math.max(max, s.riskScore || 0),
+          sentinelReport.riskScore
+        );
+        const combinedFlags = Array.from(
+          new Set(allProblemSentinels.flatMap((s: any) => s.flags || []))
+        );
+
+        subsMap._sentinelSummary = {
+          riskScore: highestRisk,
+          riskLevel: highestRisk >= 60 ? "HIGH" : highestRisk >= 25 ? "MEDIUM" : "LOW",
+          flags: combinedFlags,
+          latestReport: sentinelReport,
         };
 
         const totalScore = Object.values(subsMap).reduce(
@@ -246,28 +291,8 @@ export async function POST(req: Request) {
             },
           });
 
-          // Check Achievements
-          if (totalSolvedNow === 1) {
-            const achFirstBlood = await prisma.achievement.findUnique({ where: { code: "FIRST_BLOOD" } });
-            if (achFirstBlood) {
-              await prisma.userAchievement.upsert({
-                where: { userId_achievementId: { userId, achievementId: achFirstBlood.id } },
-                update: {},
-                create: { userId, achievementId: achFirstBlood.id },
-              });
-            }
-          }
-
-          if (totalSolvedNow >= 10) {
-            const achApprentice = await prisma.achievement.findUnique({ where: { code: "ALGO_APPRENTICE" } });
-            if (achApprentice) {
-              await prisma.userAchievement.upsert({
-                where: { userId_achievementId: { userId, achievementId: achApprentice.id } },
-                update: {},
-                create: { userId, achievementId: achApprentice.id },
-              });
-            }
-          }
+          // Check & Unlock Achievements
+          await checkAndUnlockAchievements(userId);
         }
       }
     }

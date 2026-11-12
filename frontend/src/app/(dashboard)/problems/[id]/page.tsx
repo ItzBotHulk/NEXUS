@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { ProblemStatement } from "@/components/editor/ProblemStatement";
 import { MonacoCodeEditor } from "@/components/editor/MonacoEditor";
 import { ConsolePanel } from "@/components/editor/ConsolePanel";
-import { Play, CheckCircle2, RotateCcw, ArrowLeft, Swords, Code2, AlertCircle, Trophy, Sparkles, Building2 } from "lucide-react";
+import { Play, CheckCircle2, RotateCcw, ArrowLeft, Swords, Code2, AlertCircle, Trophy, Sparkles, Building2, Shield } from "lucide-react";
+import { AntiCheatSentinel } from "@/lib/antiCheat";
 
 const defaultTemplates: Record<string, string> = {
   javascript: `// Write your solution here\nfunction solution() {\n  \n}\n`,
@@ -57,6 +58,18 @@ export default function ProblemStudioPage() {
   const [executing, setExecuting] = useState(false);
   const [runResult, setRunResult] = useState<any>(null);
   const [submissionResult, setSubmissionResult] = useState<any>(null);
+  const sentinelRef = useRef<AntiCheatSentinel | null>(null);
+
+  useEffect(() => {
+    if (contestId) {
+      const sentinel = new AntiCheatSentinel();
+      sentinel.start(code.length);
+      sentinelRef.current = sentinel;
+      return () => {
+        sentinel.stop();
+      };
+    }
+  }, [contestId]);
 
   useEffect(() => {
     if (!slug) return;
@@ -171,6 +184,7 @@ export default function ProblemStudioPage() {
           code,
           language,
           contestId: contestId || undefined,
+          antiCheat: sentinelRef.current ? sentinelRef.current.getTelemetry() : undefined,
         }),
       });
       const data = await res.json();
@@ -293,6 +307,12 @@ export default function ProblemStudioPage() {
 
         {/* Right Studio Controls */}
         <div className="flex items-center gap-3">
+          {contestId && (
+            <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-[10px] font-mono font-bold text-emerald-400">
+              <Shield className="w-3 h-3 text-emerald-400" /> Sentinel Active
+            </span>
+          )}
+
           {/* Language Switcher */}
           <select
             value={language}
@@ -360,7 +380,11 @@ export default function ProblemStudioPage() {
             <MonacoCodeEditor
               value={code}
               language={language}
-              onChange={(newVal) => setCode(newVal || "")}
+              onChange={(newVal) => {
+                const text = newVal || "";
+                setCode(text);
+                sentinelRef.current?.recordContentChange(text);
+              }}
             />
           </div>
 

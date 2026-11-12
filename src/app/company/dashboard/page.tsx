@@ -10,6 +10,8 @@ import {
   Users,
   PlusCircle,
   ShieldCheck,
+  Shield,
+  ShieldAlert,
   Clock,
   Sparkles,
   ArrowRight,
@@ -31,6 +33,7 @@ interface Participant {
   score: number;
   problemsSolved: number;
   status: string;
+  codeSubmissions?: string;
   user: {
     id: string;
     username: string;
@@ -355,12 +358,23 @@ export default function CompanyDashboardPage() {
                                 <th className="pb-2 font-semibold">Verified Rating</th>
                                 <th className="pb-2 font-semibold">Contest Score</th>
                                 <th className="pb-2 font-semibold">Problems Solved</th>
+                                <th className="pb-2 font-semibold">Sentinel Audit</th>
                                 <th className="pb-2 font-semibold">Status</th>
                                 <th className="pb-2 font-semibold text-right">Actions</th>
                               </tr>
                             </thead>
                             <tbody className="divide-y divide-surface-border/50">
-                              {ch.participants.map((p) => (
+                              {ch.participants.map((p) => {
+                                const sentinelSummary = (() => {
+                                  try {
+                                    const parsed = JSON.parse(p.codeSubmissions || "{}");
+                                    return parsed._sentinelSummary || null;
+                                  } catch {
+                                    return null;
+                                  }
+                                })();
+
+                                return (
                                 <tr key={p.id} className="hover:bg-[#0C0F17]/60">
                                   <td className="py-3">
                                     <div className="font-semibold text-white">
@@ -375,6 +389,28 @@ export default function CompanyDashboardPage() {
                                   <td className="py-3 font-bold text-white">{p.score} pts</td>
                                   <td className="py-3 text-slate-300">
                                     {p.problemsSolved} completed
+                                  </td>
+                                  <td className="py-3">
+                                    {sentinelSummary ? (
+                                      <span
+                                        className={`px-2 py-0.5 rounded text-[10px] font-bold font-mono inline-flex items-center gap-1 ${
+                                          sentinelSummary.riskLevel === "HIGH"
+                                            ? "bg-rose-500/15 text-rose-400 border border-rose-500/30"
+                                            : sentinelSummary.riskLevel === "MEDIUM"
+                                            ? "bg-amber-500/15 text-amber-400 border border-amber-500/30"
+                                            : "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
+                                        }`}
+                                      >
+                                        <Shield className="w-3 h-3" />
+                                        {sentinelSummary.riskLevel === "HIGH"
+                                          ? `High Risk (${sentinelSummary.riskScore}%)`
+                                          : sentinelSummary.riskLevel === "MEDIUM"
+                                          ? `Review (${sentinelSummary.riskScore}%)`
+                                          : `Low Risk (${sentinelSummary.riskScore}%)`}
+                                      </span>
+                                    ) : (
+                                      <span className="text-[10px] text-slate-500 font-mono">Verified Clean</span>
+                                    )}
                                   </td>
                                   <td className="py-3">
                                     <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-surface-dark text-slate-300 border border-surface-border">
@@ -400,7 +436,8 @@ export default function CompanyDashboardPage() {
                                     </button>
                                   </td>
                                 </tr>
-                              ))}
+                              );
+                            })}
                             </tbody>
                           </table>
                         </div>
@@ -484,6 +521,79 @@ export default function CompanyDashboardPage() {
                   </span>
                 </div>
               </div>
+
+              {/* Anti-Cheat Sentinel Audit Breakdown */}
+              {(() => {
+                let sentinelSummary: any = null;
+                try {
+                  const parsed = JSON.parse(selectedCandidate.codeSubmissions || "{}");
+                  sentinelSummary = parsed._sentinelSummary || null;
+                } catch {}
+
+                return (
+                  <div className="p-4 rounded-xl bg-[#0C0F17] border border-surface-border space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <div className="font-semibold text-white flex items-center gap-1.5">
+                        <Shield className="w-4 h-4 text-nexus-cyan" /> Sentinel Anti-Cheat Report
+                      </div>
+                      {sentinelSummary ? (
+                        <span
+                          className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold ${
+                            sentinelSummary.riskLevel === "HIGH"
+                              ? "bg-rose-500/20 text-rose-400 border border-rose-500/30"
+                              : sentinelSummary.riskLevel === "MEDIUM"
+                              ? "bg-amber-500/20 text-amber-400 border border-amber-500/30"
+                              : "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
+                          }`}
+                        >
+                          {sentinelSummary.riskLevel} RISK ({sentinelSummary.riskScore}%)
+                        </span>
+                      ) : (
+                        <span className="text-[10px] text-emerald-400 font-mono">Clean Telemetry</span>
+                      )}
+                    </div>
+
+                    {sentinelSummary ? (
+                      <div className="space-y-1.5 text-[11px] text-slate-300 font-mono">
+                        <div className="flex justify-between">
+                          <span className="text-slate-400">Tab Switches Recorded:</span>
+                          <span className="text-white">{sentinelSummary.latestReport?.metrics?.tabSwitches || 0} times</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-slate-400">Bulk Paste Events:</span>
+                          <span className="text-white">{sentinelSummary.latestReport?.metrics?.largePastes || 0} times</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-slate-400">Plagiarism Similarity:</span>
+                          <span className="text-white">{sentinelSummary.latestReport?.plagiarismSimilarity || 0}% match</span>
+                        </div>
+
+                        {sentinelSummary.flags && sentinelSummary.flags.length > 0 && (
+                          <div className="pt-2 border-t border-surface-border/50">
+                            <span className="text-[10px] text-slate-400 uppercase tracking-wider block mb-1">
+                              Telemetry Flags:
+                            </span>
+                            <div className="flex flex-wrap gap-1">
+                              {sentinelSummary.flags.map((flag: string) => (
+                                <span
+                                  key={flag}
+                                  className="px-1.5 py-0.5 rounded text-[9px] bg-amber-500/10 text-amber-300 border border-amber-500/30"
+                                >
+                                  {flag.replace(/_/g, " ")}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <p className="text-[11px] text-slate-400">
+                        No suspicious tab switches or bulk pastes detected during this candidate's contest session.
+                      </p>
+                    )}
+                  </div>
+                );
+              })()}
 
               {/* 1v1 Battle History */}
               <div className="p-4 rounded-xl bg-[#0C0F17] border border-surface-border flex items-center justify-between">
