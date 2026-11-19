@@ -1,8 +1,9 @@
 const { spawn } = require('child_process');
+const fs = require('fs');
 
 async function testLanding() {
   const chromePath = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
-  const port = 9882;
+  const port = 9883;
   const tmpDir = 'C:\\Users\\praja\\AppData\\Local\\Temp\\chrome-landing-' + Date.now();
 
   const proc = spawn(chromePath, [
@@ -44,40 +45,57 @@ async function testLanding() {
     mobile: false,
   });
 
-  ws.on('message', (raw) => {
-    const data = JSON.parse(raw);
-    if (data.method === 'Runtime.consoleAPICalled') {
-      const args = (data.params.args || []).map(a => a.value || a.description).join(' ');
-      console.log('CONSOLE:', data.params.type, args);
-    }
-    if (data.method === 'Runtime.exceptionThrown') {
-      console.error('EXCEPTION:', data.params.exceptionDetails.text, data.params.exceptionDetails.exception?.description);
-    }
-  });
-
-  console.log('Navigating to http://localhost:3000/ without cookies...');
+  console.log('Navigating to http://localhost:3000/ ...');
   await send('Page.navigate', { url: 'http://localhost:3000/' });
-  await new Promise(r => setTimeout(r, 3500));
+  await new Promise(r => setTimeout(r, 3000));
 
-  const evalRes = await send('Runtime.evaluate', {
-    expression: `({
-      url: window.location.href,
-      title: document.title,
-      bodyLen: document.body.innerText.length,
-      snippet: document.body.innerText.substring(0, 300),
-      hasNavbar: !!document.querySelector('nav'),
-      hasHero: !!document.querySelector('h1'),
-      h1Text: document.querySelector('h1')?.innerText
-    })`,
+  // 1. Capture Desktop 1440px full page
+  const scrDesktop = await send('Page.captureScreenshot', { format: 'png' });
+  fs.writeFileSync('C:\\Users\\praja\\.gemini\\antigravity\\brain\\4662d71d-0e96-444d-8ef3-5d2b233b8581\\public_landing_test.png', Buffer.from(scrDesktop.data, 'base64'));
+  console.log('Saved public_landing_test.png');
+
+  // 2. Capture Desktop Navbar specific clip
+  const clipRes = await send('Runtime.evaluate', {
+    expression: `(() => {
+      const el = document.querySelector('header');
+      if (!el) return null;
+      const rect = el.getBoundingClientRect();
+      return { x: rect.x, y: rect.y, width: rect.width, height: rect.height + 20 };
+    })()`,
     returnByValue: true
   });
-  console.log('Landing Page State:', evalRes.result?.value);
 
-  // Capture screenshot to artifact directory
-  const scr = await send('Page.captureScreenshot', { format: 'png' });
-  const fs = require('fs');
-  fs.writeFileSync('C:\\Users\\praja\\.gemini\\antigravity\\brain\\4662d71d-0e96-444d-8ef3-5d2b233b8581\\public_landing_test.png', Buffer.from(scr.data, 'base64'));
-  console.log('Screenshot saved to public_landing_test.png');
+  if (clipRes.result?.value) {
+    const clip = clipRes.result.value;
+    const scrNav = await send('Page.captureScreenshot', {
+      format: 'png',
+      clip: { x: clip.x, y: clip.y, width: clip.width, height: clip.height, scale: 2 }
+    });
+    fs.writeFileSync('C:\\Users\\praja\\.gemini\\antigravity\\brain\\4662d71d-0e96-444d-8ef3-5d2b233b8581\\navbar_desktop_upgraded.png', Buffer.from(scrNav.data, 'base64'));
+    console.log('Saved navbar_desktop_upgraded.png');
+  }
+
+  // 3. Switch to Mobile 390px and open menu
+  await send('Emulation.setDeviceMetricsOverride', {
+    width: 390,
+    height: 844,
+    deviceScaleFactor: 2,
+    mobile: true,
+  });
+  await new Promise(r => setTimeout(r, 1000));
+
+  // Click hamburger button to open mobile menu
+  await send('Runtime.evaluate', {
+    expression: `(() => {
+      const btn = document.querySelector('header button[aria-label="Toggle navigation menu"]');
+      if (btn) btn.click();
+    })()`
+  });
+  await new Promise(r => setTimeout(r, 600));
+
+  const scrMobile = await send('Page.captureScreenshot', { format: 'png' });
+  fs.writeFileSync('C:\\Users\\praja\\.gemini\\antigravity\\brain\\4662d71d-0e96-444d-8ef3-5d2b233b8581\\navbar_mobile_upgraded.png', Buffer.from(scrMobile.data, 'base64'));
+  console.log('Saved navbar_mobile_upgraded.png');
 
   proc.kill();
   ws.close();
