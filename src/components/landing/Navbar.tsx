@@ -33,16 +33,8 @@ export function LandingNavbar() {
           subtitle={isCompany ? "Recruiter Portal" : "Protocol v2.4"}
         />
 
-        {/* Live Arena Status Pill */}
-        <div className="hidden md:flex items-center gap-2 px-3 py-1 rounded-full bg-canvas-float border border-canvas-border text-[11px] font-mono text-editorial-muted">
-          <span className="w-2 h-2 rounded-full bg-volt animate-pulse" />
-          <span className="text-editorial-white font-bold">42 LIVE DUELS</span>
-          <span className="text-editorial-dim">|</span>
-          <span className="text-volt font-mono">18ms CRDT</span>
-        </div>
-
         {/* Center Nav Links - Strict Role Separation */}
-        <nav className="hidden lg:flex items-center gap-6 text-xs font-mono uppercase tracking-wider text-editorial-muted">
+        <nav className="hidden md:flex items-center gap-6 text-xs font-mono uppercase tracking-wider text-editorial-muted">
           {isCompany ? (
             <>
               <Link

@@ -37,6 +37,12 @@ async function testLanding() {
   await new Promise(r => ws.on('open', r));
   await send('Page.enable');
   await send('Runtime.enable');
+  await send('Emulation.setDeviceMetricsOverride', {
+    width: 1440,
+    height: 900,
+    deviceScaleFactor: 2,
+    mobile: false,
+  });
 
   ws.on('message', (raw) => {
     const data = JSON.parse(raw);
