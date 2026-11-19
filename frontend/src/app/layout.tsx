@@ -3,8 +3,8 @@ import "./globals.css";
 import { AuthProvider } from "@/components/providers/AuthProvider";
 
 export const metadata: Metadata = {
-  title: "NEXUS — Code. Compete. Connect.",
-  description: "Real-time social competitive coding platform combining LeetCode, Scribbl.io, Discord, VS Code, and Excalidraw.",
+  title: "NEXUS — Competitive Code Combat & Talent Engineering",
+  description: "Real-time multiplayer coding arenas, collaborative algorithmic studio, and rating-verified talent marketplace.",
 };
 
 export default function RootLayout({
@@ -14,7 +14,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="dark">
-      <body className="font-sans antialiased bg-background text-slate-100 selection:bg-nexus-purple selection:text-white">
+      <body className="font-sans antialiased bg-canvas text-editorial-white selection:bg-volt selection:text-canvas min-h-screen">
         <AuthProvider>{children}</AuthProvider>
       </body>
     </html>
