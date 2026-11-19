@@ -19,6 +19,8 @@ import userRoutes from "./routes/user.routes.js";
 import communityRoutes from "./routes/community.routes.js";
 import voiceRoutes from "./routes/voice.routes.js";
 import friendsRoutes from "./routes/friends.routes.js";
+import studyPlansRoutes from "./routes/studyPlans.routes.js";
+import adminStudyPlansRoutes from "./routes/adminStudyPlans.routes.js";
 import { setupSocketServer } from "./realtime/socket.js";
 
 const app = express();
@@ -89,6 +91,8 @@ app.use("/api/user", userRoutes);
 app.use("/api/communities", communityRoutes);
 app.use("/api/voice", voiceRoutes);
 app.use("/api/friends", friendsRoutes);
+app.use("/api/study-plans", studyPlansRoutes);
+app.use("/api/admin/study-plans", adminStudyPlansRoutes);
 
 // Initialize Socket.io Realtime Server
 const io = setupSocketServer(server);

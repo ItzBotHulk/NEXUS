@@ -28,6 +28,7 @@ interface AppTopBarProps {
 }
 
 function getPageTitleFromPath(pathname: string): { title: string; subtitle?: string } {
+  if (pathname.startsWith("/admin/study-plans")) return { title: "Admin", subtitle: "Roadmaps & Study Plans" };
   if (pathname === "/dashboard") return { title: "Dashboard" };
   if (pathname === "/problems") return { title: "Practice", subtitle: "Problem Bank" };
   if (pathname.startsWith("/problems/")) return { title: "Practice", subtitle: "Problem Studio" };

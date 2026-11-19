@@ -1,74 +1,60 @@
-# NEXUS Architecture & Product Decisions
+# CodeQuest Architecture Decisions Log
 
-**Approved Date:** November 13, 2026  
-**Status:** Approved (All Defaults Confirmed & Locked)
-
----
-
-## A. Audience & Brand
-1. **Audience & Priority:** Developers first (college students & working software engineers preparing for technical interviews and competing in DSA duels). Company hiring challenges are secondary until developer liquidity is established.
-2. **Design References:**
-   - **Emulate:** Linear, Discord, Raycast, Vercel (deep layered dark surfaces, crisp 1px borders, high-density telemetry, keyboard-first workflow).
-   - **Avoid:** Generic neon AI SaaS templates (excessive blur/purple glow washes) and cold, unstyled forum tables.
-3. **Brand Accent & Logo:** **Electric Cyan (`#00C8E5`)** with dark button text (`#0A0D12` $\to$ 9.87:1 AAA contrast). Green (`#22C55E`) is reserved strictly for pass/online status. Logo mark: stylized geometric nexus bracket (`NX`).
-4. **Theme Support:** **Dark theme only** for launch to ensure high-contrast IDE ergonomics and Discord consistency.
-5. **Tone of Copy:** **Neutral-technical with a competitive edge** (sentence-case, direct action labels like "Run tests", "Queue for match", no corporate marketing fluff).
+> **Context:** Master Prompt Execution for CodeQuest Platform  
+> **Rule:** All operational defaults, business assumptions, and architectural choices are recorded here.
 
 ---
 
-## B. Scope & Priorities
-6. **Launch Priority:** **Problem Studio + 1v1 Battle Arena + Core Text/Voice Community**. Company hiring pipeline is secondary.
-7. **Milestone & Delivery:** **Production-grade MVP** (zero mock fallbacks, unified single-source database, secure isolated execution, authoritative realtime battles, and live Stripe testing; target launch in 2 weeks).
-8. **Scope Trimming:**
-   - **Postpone:** Spectator mode and complex emoji reactions.
-   - **Keep:** Command palette (`Ctrl+K`), direct messages, daily streaks, and core achievement badges.
-9. **Form Factor:** **Desktop-first** (Monaco IDE split pane, code execution, and 1v1 duels demand desktop screens), paired with a responsive mobile shell for browsing problems, chat, and rankings.
+## Phase 0: Audit & Rebranding Decisions
+1. **Rebranding Strategy:**
+   - User-facing brand: Strictly **CodeQuest**.
+   - Database / Environment variables: `NEXTAUTH_SECRET`, `JWT_SECRET`, database file paths, and local git paths retain backwards compatibility to prevent data reset or runtime breakages.
+   - Community Name: Seeded `NEXUS Official` community updated to `CodeQuest Official` (`codequest-official`).
+   - Default Bio: "Competitive Coder on CodeQuest."
+2. **Seed Entity Realignment:**
+   - Separated companies in seed: `FinScale Global` (`recruiter@finscale.io`) and `Acme Cloud Technologies` (`recruiter@acmecloud.io`) so that each challenge maps to its actual corporate parent.
 
----
+## Phase 1: Identity, Profile & Settings Decisions
+1. **Public User Projection:**
+   - Standard payload: `{ id, username, displayName, avatarUrl, rating, tier, badges, role }`.
+   - Display logic: `displayName || username`.
+   - Invalidation: Server publishes `user:updated` socket event on profile mutation; client cache invalidates and NextAuth session updates.
+2. **Avatar Storage Fallback:**
+   - In local dev environment: Local disk storage under `public/uploads/avatars/` with image optimization and EXIF stripping fallback. Default fallback: SVG initials avatar on deterministic color tile.
+3. **Settings Persistence:**
+   - Dedicated `UserSettings` relation on `User` storing privacy, notifications, appearance, editor, communities, and duel preferences.
 
-## C. Business Rules
-10. **Rating & Matchmaking Rules:**
-    - **Starting Rating:** `1000` (All new users begin in the lowest tier: Bronze).
-    - **Tiers & Thresholds:**
-      - **Bronze:** `0 – 1,199` Elo (Base tier, starting point)
-      - **Silver:** `1,200 – 1,449` Elo
-      - **Gold:** `1,450 – 1,649` Elo
-      - **Platinum:** `1,650 – 1,849` Elo
-      - **Diamond:** `1,850 – 2,199` Elo
-      - **Apex:** `2,200+` Elo
-    - **Elo K-Factor:** `32`.
-    - **Matchmaking Rating Window:** `±350` Elo, expanding every 10 seconds in queue.
-    - **Rating Mutation Guard:** Solving practice problems awards XP only, NEVER rating. Rating is strictly updated via competitive 1v1 battles and proctored contests.
-11. **XP, Streaks & Achievements:**
-    - **Solve XP:** Easy = 25 XP, Medium = 50 XP, Hard = 100 XP.
-    - **Battle XP:** Win = +150 XP, Loss = +25 XP participation.
-    - **Streak Rule:** +1 day for at least 1 problem solve or battle duel within a 24-hour UTC window.
-    - **Achievements:** 5 initial core badges (*First Blood*, *Algo Apprentice*, *Battle Champion*, *7-Day Streak*, *Pair Pro*).
-12. **Recruiter Monetization:**
-    - **Signup Credits:** 3 free company challenge creation credits upon company verification.
-    - **Credit Packs:**
-      - **Single Sprint:** $149 for 1 challenge credit.
-      - **Pro Hackathon:** $499 for 5 challenge credits + pipeline analytics.
-      - **Enterprise Talent Arena:** $1,299 for 15 challenge credits + dedicated proctoring.
-    - **Provider & Currency:** Stripe (Checkout Sessions + Webhooks with raw signature verification & idempotency) in USD ($).
-13. **Contest Proctoring Rules:** Strict isolation in proctored company contests (voice, chat, code sharing, and spectating disabled both UI and server-side; anti-cheat sentinel active). Practice and 1v1 battles allow open voice, chat, and snippet sharing.
+## Phase 2: Communities Redesign & Focus Mode
+1. **Vocabulary Shift:**
+   - No `#` channels or Discord server rails.
+   - Hierarchy: `Community` -> `Discussions` (threads), `Rooms` (real-time chat), `Study Rooms` (LiveKit voice).
+2. **Focus Mode Trigger:**
+   - Entering `/problems/*`, `/study-plans/*/learn/*`, `/contests/*/play`, or `/battle/room/*` triggers focus mode:
+     - Prompts user if active in voice: "Starting practice will disconnect you from the study room. Continue?"
+     - Leaves LiveKit voice room and community socket rooms.
+     - Presence set to "Practicing", "In contest", or "In battle".
+     - Header provides explicit "Back to Community" CTA.
 
----
+## Phase 3: Contests & Hiring Architecture
+1. **Contest Unification:**
+   - Contests unify Weekly Rated, Company-sponsored, Campus, and Community hackathons under `/contests`.
+   - `/jobs` and `/opportunities` permanently redirect (`308`) to `/contests`.
+   - Jobs are represented as reward chips (`Interview Opportunity`, `Direct Recruiter Referrals`), removing raw salary/job-board cards from the student view.
+2. **"Get Scouted" Setting:**
+   - Opt-in toggle housed inside `Settings > Privacy` (default `false`). Only users with `getScouted: true` appear on recruiter talent discovery leaderboards.
 
-## D. Realtime, Voice & Execution
-14. **Voice Infrastructure:** LiveKit Cloud (free tier: 10,000 participant minutes/month, 50–100 CCU launch target).
-15. **Code Execution Sandbox:** Piston API (EMKC) for multi-language execution in dev/staging with Judge0 CE / Docker runner fallback. Local `node:vm` is restricted strictly to offline test mocks and blocked in production. Fix the catch-block return bug.
-16. **Hosting Infrastructure:** Render Starter tier for backend Express/Socket.io ($7/mo to avoid sleep cold-starts) + Vercel Hobby ($0) for Next.js frontend + Neon Serverless Postgres ($0 free tier). Target budget: ~$7–$15/mo.
-17. **Socket.io Scaling & Architecture:** Express backend owns database mutations and realtime authority. Next.js calls Express or connects to the unified database. Single-instance in-memory Socket.io adapter for launch, pluggable to Upstash Redis via `REDIS_URL`.
+## Phase 4: Company Workspace Standardization
+1. **Credits Single Source of Truth:**
+   - Unified API endpoint `GET /api/company/profile` returning verified `challengeCredits` from database. Recruiter layout consumes this hook, eliminating discrepancies.
+2. **Company Problem Bank & Developer Leaderboard:**
+   - Route `/company/problems` allows recruiters to preview problems and assign them to hosted challenges without seeing hidden test cases.
+   - Route `/company/candidates` provides talent search with rating, language, and university filters, previewing candidate profile drawers with privacy filters applied.
 
----
-
-## E. Community & Safety
-18. **Community Creation:** Verified registered users can create up to 3 communities; everyone automatically joins the default *"NEXUS Official"* community upon registration.
-19. **Moderation Controls:** Message rate limits (anti-spam throttling), message deletion and member kick for community admins, and user reporting API.
-20. **Restrictions & Legal:** 13+ standard developer audience with `/rules` and `/privacy` compliance pages.
-
----
-
-## F. Single Source of Truth
-21. **Business Rules File:** [frontend/src/config/businessRules.ts](file:///d:/NEXUS/NEXUS/frontend/src/config/businessRules.ts) (mirrored to backend) is the sole authority for all constants, tiers, and XP calculations.
+## Phase 5: Private Duel Rooms Configuration Defaults
+1. **Friendly Match Parameters:**
+   - Elo rating changes: Disabled for friendly duels (`isFriendly: true`) to prevent rating manipulation.
+   - Default time limit: 30 minutes (options: 30, 45, 60 min).
+   - Problem count: 3 problems (Easy, Medium, Medium/Hard).
+   - Exclude solved problems: Enabled by default.
+   - State Machine: `CREATED` -> `WAITING` -> `READY` -> `COUNTDOWN` -> `ACTIVE` -> `FINISHED` (with `FORFEITED`, `CANCELLED`).
+   - Scoring Formula: Base points (100 for Easy, 250 for Medium, 500 for Hard) + time bonus - 25 points per failed attempt before accepted.

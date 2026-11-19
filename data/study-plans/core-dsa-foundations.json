@@ -1,0 +1,151 @@
+{
+  "$schema": "https://codequest.dev/schemas/study-plan.v1.json",
+  "title": "Core Data Structures & Algorithmic Foundations",
+  "slug": "core-dsa-foundations",
+  "shortDesc": "Master fundamental algorithmic thinking: contiguous memory invariants, hash lookups, sliding windows, monotonic stacks, and logarithmic search.",
+  "goal": "DSA_CORE",
+  "level": "BEGINNER",
+  "estimatedHours": 32,
+  "coverIcon": "BookOpen",
+  "tags": ["Arrays", "Hash Tables", "Two Pointers", "Binary Search", "Stacks"],
+  "stages": [
+    {
+      "title": "Stage 1: Contiguous Memory & Hash Invariants",
+      "description": "Understand contiguous array storage, CPU cache locality, and how hash table lookups reduce quadratic brute-force searches to linear time.",
+      "items": [
+        {
+          "type": "READING",
+          "title": "Contiguous Memory, Pointer Offsets, and Cache Lines",
+          "estimatedMins": 12,
+          "contentJson": "# Contiguous Memory and Array Indexing\n\nIn modern computer architecture, arrays are allocated as contiguous sequences of memory bytes. When accessing index `i`, the physical memory address is calculated via a single arithmetic operation:\n\n```\nAddress(A[i]) = BaseAddress + (i * ElementSizeInBytes)\n```\n\nBecause all elements are adjacent in physical RAM, iterating through an array leverages CPU L1/L2 cache lines (typically 64 bytes wide). This spatial locality makes array iteration dramatically faster than following linked pointers through fragmented heap memory."
+        },
+        {
+          "type": "PROBLEM",
+          "title": "Two Sum Lookup Invariant",
+          "estimatedMins": 25,
+          "problemSlug": "two-sum"
+        },
+        {
+          "type": "READING",
+          "title": "Frequency Fingerprints and Anagram Signatures",
+          "estimatedMins": 10,
+          "contentJson": "# Frequency Fingerprints\n\nTwo strings are anagrams if and only if every character appears with the exact same frequency count.\n\nRather than sorting both strings in `O(N log N)` time, we construct a 26-element integer frequency table in `O(N)` time and `O(1)` space:\n\n```typescript\nfunction isAnagram(s: string, t: string): boolean {\n  if (s.length !== t.length) return false;\n  const counts = new Int32Array(26);\n  for (let i = 0; i < s.length; i++) {\n    counts[s.charCodeAt(i) - 97]++;\n    counts[t.charCodeAt(i) - 97]--;\n  }\n  return counts.every(c => c === 0);\n}\n```"
+        },
+        {
+          "type": "PROBLEM",
+          "title": "Valid Anagram Signature",
+          "estimatedMins": 15,
+          "problemSlug": "valid-anagram"
+        },
+        {
+          "type": "QUIZ",
+          "title": "Hash Table Time Complexity & Invariants",
+          "estimatedMins": 10,
+          "contentJson": "{\"questions\":[{\"q\":\"Why does a hash map provide average O(1) time complexity for insertions and lookups?\",\"options\":[\"It sorts elements as they are inserted using binary search\",\"It hashes the key into an integer bucket index and addresses memory directly\",\"It stores keys in a binary search tree\"],\"answer\":1,\"explanation\":\"Hash functions compute a deterministic integer hash code that maps keys directly to an array bucket offset via modulo arithmetic.\"},{\"q\":\"Under what pathological condition does a hash table degrade to O(N) lookup time?\",\"options\":[\"When keys are strings instead of integers\",\"When multiple distinct keys collide into the same bucket chain without rehashing\",\"When the table is less than 50% full\"],\"answer\":1,\"explanation\":\"When all keys hash to the same bucket index, lookups must linearly scan through all N collided elements in that bucket.\"}]}"
+        }
+      ]
+    },
+    {
+      "title": "Stage 2: Sliding Window & Two Pointers",
+      "description": "Learn to maintain a moving interval across contiguous elements to solve subsegment optimization problems in linear time.",
+      "items": [
+        {
+          "type": "READING",
+          "title": "The Sliding Window Contract: Expand and Contract",
+          "estimatedMins": 15,
+          "contentJson": "# The Sliding Window Pattern\n\nA sliding window maintains a dynamic range `[left, right]` across an array. Both pointers only move forward, which guarantees that every element is added once and removed at most once—yielding `O(N)` overall complexity.\n\n### The Standard Invariant Template\n\n```typescript\nlet left = 0;\nfor (let right = 0; right < n; right++) {\n  // 1. Expand window: incorporate element at right\n  addElement(nums[right]);\n\n  // 2. While window condition is violated, contract from left\n  while (windowIsInvalid()) {\n    removeElement(nums[left]);\n    left++;\n  }\n\n  // 3. Update optimal answer for valid window\n  ans = Math.max(ans, right - left + 1);\n}\n```"
+        },
+        {
+          "type": "PROBLEM",
+          "title": "Substring Window Unique Range",
+          "estimatedMins": 30,
+          "problemSlug": "longest-substring-without-repeating-characters"
+        },
+        {
+          "type": "QUIZ",
+          "title": "Sliding Window Complexity Quiz",
+          "estimatedMins": 10,
+          "contentJson": "{\"questions\":[{\"q\":\"In a sliding window with an outer loop over `right` and an inner while loop advancing `left`, what is the worst-case overall time complexity?\",\"options\":[\"O(N^2) because of the nested loops\",\"O(N) because left and right each increment at most N times\",\"O(N log N)\"],\"answer\":1,\"explanation\":\"Although the loops are nested, each pointer (left and right) only ever advances forward from 0 to N. Thus at most 2N total pointer steps occur across the entire algorithm.\"}]}"
+        },
+        {
+          "type": "CHECKPOINT",
+          "title": "Checkpoint: Topic Duel on Sliding Window",
+          "estimatedMins": 20,
+          "checkpointRule": "WIN_DUEL_TAG:Sliding Window"
+        }
+      ]
+    },
+    {
+      "title": "Stage 3: Monotonic Stacks & Trends",
+      "description": "Harness stack invariants to find the nearest greater or smaller element in linear time without nested scans.",
+      "items": [
+        {
+          "type": "READING",
+          "title": "The Monotonic Stack Invariant",
+          "estimatedMins": 15,
+          "contentJson": "# Monotonic Stacks\n\nA monotonic stack enforces a strict order (strictly increasing or strictly decreasing) among elements stored inside it.\n\nWhen inspecting element `x`, elements in the stack that violate the monotonic invariant are popped immediately. Because each element is pushed once and popped at most once, finding the 'next greater element' across an array runs in linear `O(N)` time."
+        },
+        {
+          "type": "PROBLEM",
+          "title": "Monotonic Temperature Trend",
+          "estimatedMins": 30,
+          "problemSlug": "monotonic-temperature-trend"
+        },
+        {
+          "type": "TASK",
+          "title": "Template Checklist: Monotonic Decreasing Stack",
+          "estimatedMins": 15,
+          "contentJson": "{\"tasks\":[\"Maintain indices on the stack rather than raw values to easily calculate distances\",\"Check while stack is non-empty AND current element > stack top element\",\"Pop index and record distance (current_idx - popped_idx)\",\"Push current index onto stack\"]}"
+        }
+      ]
+    },
+    {
+      "title": "Stage 4: Binary Search & Monotonic Predicates",
+      "description": "Master logarithmic time search over sorted spaces and monotonic boolean predicates.",
+      "items": [
+        {
+          "type": "READING",
+          "title": "Binary Search Invariants & Avoiding Mid Overflow",
+          "estimatedMins": 12,
+          "contentJson": "# Binary Search Invariants\n\nWhen dividing search spaces in half, always prevent integer overflow when calculating the midpoint:\n\n```typescript\n// Avoid (left + right) / 2 in languages with fixed-width integers:\nconst mid = left + Math.floor((right - left) / 2);\n```\n\n### The Monotonic Predicate Theorem\nBinary search applies not just to sorted lists of numbers, but to ANY monotonically non-decreasing or non-increasing boolean function `F(x)` where `F(x) = false` up to a boundary, and `F(x) = true` afterwards."
+        },
+        {
+          "type": "PROBLEM",
+          "title": "Binary Search Target Index",
+          "estimatedMins": 20,
+          "problemSlug": "binary-search"
+        },
+        {
+          "type": "QUIZ",
+          "title": "Binary Search Boundaries Quiz",
+          "estimatedMins": 10,
+          "contentJson": "{\"questions\":[{\"q\":\"Why is `mid = left + (right - left) / 2` safer than `mid = (left + right) / 2`?\",\"options\":[\"It avoids negative values\",\"It prevents 32-bit integer overflow when left and right are large\",\"It evaluates faster on CPU registers\"],\"answer\":1,\"explanation\":\"When left and right are close to 2^31 - 1, their sum overflows into negative integer values in languages like C++, Java, and Go.\"}]}"
+        }
+      ]
+    },
+    {
+      "title": "Stage 5: Linked Lists & Pointer Manipulations",
+      "description": "Manipulate dynamic pointer structures and navigate sublist reversals with constant auxiliary memory.",
+      "items": [
+        {
+          "type": "READING",
+          "title": "Dummy Heads and Safe Pointer Reversal",
+          "estimatedMins": 15,
+          "contentJson": "# Dummy Head Pointer Invariant\n\nWhen modifying linked list head nodes, allocating a dummy sentinel node eliminates special-case branching:\n\n```typescript\nconst dummy = new ListNode(0, head);\nlet prev = dummy;\n// Proceed with guaranteed non-null predecessor\n```\n\nTo reverse pointers, preserve `curr.next` in a temporary variable before mutating pointer directions."
+        },
+        {
+          "type": "PROBLEM",
+          "title": "Reverse Linked Sublist",
+          "estimatedMins": 30,
+          "problemSlug": "reverse-linked-sublist"
+        },
+        {
+          "type": "QUIZ",
+          "title": "Linked Pointer Manipulations Quiz",
+          "estimatedMins": 10,
+          "contentJson": "{\"questions\":[{\"q\":\"What is the primary advantage of a dummy head node in linked list mutations?\",\"options\":[\"It cuts traversal time in half\",\"It eliminates edge cases where the list head itself is removed or replaced\",\"It stores list length in O(1) space\"],\"answer\":1,\"explanation\":\"By placing a dummy node before head, operations never have to check whether head is null or whether the mutation starts at index 0.\"}]}"
+        }
+      ]
+    }
+  ]
+}

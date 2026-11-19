@@ -140,6 +140,56 @@ router.post("/submit", async (req: Request, res: Response) => {
             },
           });
         }
+
+        // Auto-complete any active study plan items linked to this problem
+        try {
+          const matchingPlanItems = await prisma.planItem.findMany({
+            where: {
+              problemSlug: problem.slug,
+              type: "PROBLEM",
+            },
+            include: {
+              stage: {
+                include: {
+                  plan: {
+                    include: {
+                      enrollments: {
+                        where: { userId, status: "ACTIVE" },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          });
+
+          for (const planItem of matchingPlanItems) {
+            const enrollment = planItem.stage.plan.enrollments[0];
+            if (enrollment) {
+              await prisma.itemProgress.upsert({
+                where: {
+                  enrollmentId_itemId: {
+                    enrollmentId: enrollment.id,
+                    itemId: planItem.id,
+                  },
+                },
+                update: {
+                  status: "DONE",
+                  completedAt: new Date(),
+                },
+                create: {
+                  enrollmentId: enrollment.id,
+                  userId,
+                  itemId: planItem.id,
+                  status: "DONE",
+                  completedAt: new Date(),
+                },
+              });
+            }
+          }
+        } catch (planErr) {
+          console.error("Error auto-completing study plan item:", planErr);
+        }
       }
     }
 
