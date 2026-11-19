@@ -30,7 +30,7 @@ export function LandingNavbar() {
           href={isCompany ? "/company/dashboard" : "/"}
           size="sm"
           badge={isCompany ? "ENTERPRISE" : undefined}
-          subtitle={isCompany ? "Recruiter Portal" : "Protocol v2.4"}
+          subtitle={isCompany ? "Recruiter Portal" : undefined}
         />
 
         {/* Center Nav Links - Strict Role Separation */}

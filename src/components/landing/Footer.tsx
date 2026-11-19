@@ -33,10 +33,10 @@ export function LandingFooter() {
         {/* Top Tier: Brand, Clock & System Health */}
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-12 border-b border-canvas-border">
           
-          {/* Logo & Protocol info */}
+          {/* Logo & Platform info */}
           <CodeQuestLogo
             size="md"
-            subtitle="Code Combat Engine // V2.4"
+            subtitle="Code Combat & Talent Platform"
             badge="ARENA"
           />
 
