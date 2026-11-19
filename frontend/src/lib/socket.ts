@@ -1,8 +1,17 @@
 import { io, Socket } from "socket.io-client";
 
 let socket: Socket | null = null;
+let currentSocketToken = "";
+
+export function setSocketToken(token: string) {
+  currentSocketToken = token;
+  if (socket) {
+    socket.auth = { token };
+  }
+}
 
 export function getSocket(token?: string): Socket {
+  const effectiveToken = token || currentSocketToken;
   if (socket && socket.connected) {
     return socket;
   }
@@ -14,7 +23,7 @@ export function getSocket(token?: string): Socket {
 
   socket = io(socketUrl, {
     auth: {
-      token: token || "",
+      token: effectiveToken || "",
     },
     transports: ["websocket", "polling"],
     reconnection: true,
