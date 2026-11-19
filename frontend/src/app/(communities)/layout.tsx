@@ -1,6 +1,9 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
+import { SocketProvider } from "@/components/providers/SocketProvider";
+import { VoiceProvider } from "@/components/providers/VoiceProvider";
+import { NotificationProvider } from "@/components/providers/NotificationProvider";
 
 export default async function CommunitiesRootLayout({
   children,
@@ -19,8 +22,14 @@ export default async function CommunitiesRootLayout({
   }
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-[#0A0D12] text-[#EEF1F5] font-sans">
-      {children}
-    </div>
+    <SocketProvider>
+      <VoiceProvider>
+        <NotificationProvider>
+          <div className="flex h-screen w-screen overflow-hidden bg-[#0A0D12] text-[#EEF1F5] font-sans">
+            {children}
+          </div>
+        </NotificationProvider>
+      </VoiceProvider>
+    </SocketProvider>
   );
 }

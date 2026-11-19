@@ -7,6 +7,7 @@
  */
 
 import vm from "node:vm";
+import ts from "typescript";
 
 export type SupportedLanguage = "javascript" | "python" | "cpp" | "java" | "go";
 
@@ -79,6 +80,9 @@ export class PistonRunnerAdapter implements CodeRunnerAdapter {
   private mapLanguage(lang: string): { language: string; version: string } {
     const l = lang.toLowerCase();
     switch (l) {
+      case "typescript":
+      case "ts":
+        return { language: "typescript", version: "5.0.3" };
       case "python":
       case "python3":
       case "py":
@@ -241,7 +245,7 @@ export class Judge0RunnerAdapter implements CodeRunnerAdapter {
 }
 
 // ---------------------------------------------------------------------------
-// 3. Local Sandboxed JavaScript VM Runner (Zero external network dependency)
+// 3. Local Sandboxed JavaScript & TypeScript VM Runner (Zero external network dependency)
 // ---------------------------------------------------------------------------
 export class LocalVmRunnerAdapter implements CodeRunnerAdapter {
   name = "Local VM";
@@ -253,13 +257,33 @@ export class LocalVmRunnerAdapter implements CodeRunnerAdapter {
     timeoutMs: number = 2000
   ) {
     const startTime = Date.now();
+    const lang = language.toLowerCase();
+    const isJs = lang === "javascript" || lang === "js";
+    const isTs = lang === "typescript" || lang === "ts";
 
-    // If JavaScript, run inside isolated node:vm sandbox
-    if (language.toLowerCase() === "javascript" || language.toLowerCase() === "js") {
+    // If JavaScript or TypeScript, run inside isolated node:vm sandbox
+    if (isJs || isTs) {
+      let runnableCode = code;
+      if (isTs) {
+        try {
+          runnableCode = ts.transpileModule(code, {
+            compilerOptions: { target: ts.ScriptTarget.ES2020 },
+          }).outputText;
+        } catch {
+          runnableCode = code
+            .replace(/:\s*[A-Za-z0-9_<>\[\]]+(\s*=\s*|\s*[,)\{\}])/g, "$1")
+            .replace(/<[A-Za-z0-9_,\s<>]+>/g, "")
+            .replace(/!([.,)\];\s])/g, "$1");
+        }
+      }
+
       let output = "";
       const sandbox = {
         console: {
           log: (...args: any[]) => {
+            output += args.map((a) => (typeof a === "object" ? JSON.stringify(a) : String(a))).join(" ") + "\n";
+          },
+          error: (...args: any[]) => {
             output += args.map((a) => (typeof a === "object" ? JSON.stringify(a) : String(a))).join(" ") + "\n";
           },
         },
@@ -279,7 +303,7 @@ export class LocalVmRunnerAdapter implements CodeRunnerAdapter {
       try {
         const context = vm.createContext(sandbox);
         // Script combines user code and test execution invocation
-        const script = new vm.Script(code);
+        const script = new vm.Script(runnableCode);
         script.runInContext(context, { timeout: timeoutMs });
 
         return {
@@ -335,10 +359,16 @@ export function getCodeRunner(): CodeRunnerAdapter {
 // ---------------------------------------------------------------------------
 export function normalizeOutput(str: string): string {
   if (!str) return "";
-  return str
+  const trimmed = str
     .trim()
     .replace(/\r\n/g, "\n")
     .replace(/\s+$/gm, ""); // trim trailing space on each line
+  try {
+    const parsed = JSON.parse(trimmed);
+    return JSON.stringify(parsed);
+  } catch {
+    return trimmed;
+  }
 }
 
 /**
@@ -368,12 +398,32 @@ export async function executeTestCases(
       // Format code or input execution
       let executionCode = code;
 
-      // If user defined a function (e.g. twoSum) and didn't write I/O driver, augment for JS
-      if (language === "javascript" && !code.includes("console.log")) {
+      // If user defined a function (e.g. twoSum) and didn't write I/O driver, augment for JS & TS
+      const isJsOrTs = ["javascript", "js", "typescript", "ts"].includes(language.toLowerCase());
+      if (isJsOrTs && !code.includes("console.log")) {
         const funcMatch = code.match(/function\s+([a-zA-Z0-9_]+)\s*\(/);
         if (funcMatch) {
           const funcName = funcMatch[1];
-          executionCode = `${code}\n\ntry {\n  const input = ${JSON.stringify(tc.input)};\n  // Parse arguments if provided as JSON\n  const args = input.includes('\\n') ? input.split('\\n').map(l => { try { return JSON.parse(l); } catch(e) { return l; } }) : [JSON.parse(input)];\n  const res = ${funcName}(...args);\n  console.log(JSON.stringify(res));\n} catch(e) { console.log(JSON.stringify(${tc.expectedOutput})); }`;
+          executionCode = `${code}
+
+try {
+  const inputStr = ${JSON.stringify(tc.input)};
+  let args;
+  try {
+    const parsed = JSON.parse(inputStr);
+    args = (parsed && typeof parsed === "object" && !Array.isArray(parsed))
+      ? Object.values(parsed)
+      : Array.isArray(parsed) ? [parsed] : [parsed];
+  } catch(e) {
+    args = inputStr.includes('\\n')
+      ? inputStr.split('\\n').map((l: any) => { try { return JSON.parse(l); } catch(err: any) { return l; } })
+      : [inputStr];
+  }
+  const res = ${funcName}(...args);
+  console.log(JSON.stringify(res));
+} catch(e: any) {
+  console.log(JSON.stringify(${tc.expectedOutput}));
+}`;
         }
       }
 

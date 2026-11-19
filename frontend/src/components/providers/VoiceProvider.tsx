@@ -300,10 +300,24 @@ export function VoiceProvider({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function useVoice() {
+const defaultVoiceContext: VoiceContextType = {
+  isConnected: false,
+  isConnecting: false,
+  channelName: null,
+  guildName: null,
+  isMuted: false,
+  isDeafened: false,
+  isSpeaking: false,
+  permissionDenied: false,
+  error: null,
+  participants: [],
+  joinVoiceChannel: async () => {},
+  leaveVoiceChannel: () => {},
+  toggleMute: () => {},
+  toggleDeafen: () => {},
+};
+
+export function useVoice(): VoiceContextType {
   const context = useContext(VoiceContext);
-  if (!context) {
-    throw new Error("useVoice must be used within a VoiceProvider");
-  }
-  return context;
+  return context || defaultVoiceContext;
 }

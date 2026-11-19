@@ -24,18 +24,6 @@ const nextConfig = {
         destination: `${backendUrl}/api/company/:path*`,
       },
       {
-        source: "/api/problems/:path*",
-        destination: `${backendUrl}/api/problems/:path*`,
-      },
-      {
-        source: "/api/execution/:path*",
-        destination: `${backendUrl}/api/execution/:path*`,
-      },
-      {
-        source: "/api/leaderboard/:path*",
-        destination: `${backendUrl}/api/leaderboard/:path*`,
-      },
-      {
         source: "/backend-api/:path*",
         destination: `${backendUrl}/api/:path*`,
       },
