@@ -4,8 +4,8 @@ import { LandingNavbar } from "@/components/landing/Navbar";
 import { LandingFooter } from "@/components/landing/Footer";
 
 export const metadata = {
-  title: "Privacy Policy — NEXUS",
-  description: "NEXUS privacy policies, telemetry disclosures, and data protection practices.",
+  title: "Privacy Policy — CodeQuest",
+  description: "CodeQuest privacy policies, telemetry disclosures, and data protection practices.",
 };
 
 export default function PrivacyPage() {

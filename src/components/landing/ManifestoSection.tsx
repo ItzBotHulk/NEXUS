@@ -16,7 +16,7 @@ export function ManifestoSection() {
             [// MANIFESTO // 03]
           </span>
           <span className="text-editorial-dim font-mono text-xs">
-            WHY WE BUILT NEXUS
+            WHY WE BUILT CODEQUEST
           </span>
         </div>
 
@@ -24,7 +24,7 @@ export function ManifestoSection() {
         <div className="max-w-5xl">
           <h2 className="font-display text-3xl sm:text-5xl md:text-6xl font-extrabold text-editorial-white tracking-tight leading-[1.1]">
             MOST CODING PLATFORMS TREAT YOU LIKE A TEST-TAKER. <br />
-            <span className="text-volt">NEXUS TREATS YOU LIKE A COMPETITOR.</span>
+            <span className="text-volt">CODEQUEST TREATS YOU LIKE A COMPETITOR.</span>
           </h2>
 
           <div className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-8 text-editorial-muted text-base sm:text-lg leading-relaxed font-sans">
@@ -32,7 +32,7 @@ export function ManifestoSection() {
               Solving algorithmic puzzles in silence against an automated grading script teaches you how to memorize solutions. It doesn&apos;t teach you how to write clean code under fire, explain your mental model out loud, or out-think an opponent.
             </p>
             <p>
-              NEXUS combines real-time synchronization, voice channels, and live code execution into an electrifying arena. When companies scout talent here, they don&apos;t look at resumes—they watch real gameplay replays.
+              CodeQuest combines real-time synchronization, voice channels, and live code execution into an electrifying arena. When companies scout talent here, they don&apos;t look at resumes—they watch real gameplay replays.
             </p>
           </div>
         </div>

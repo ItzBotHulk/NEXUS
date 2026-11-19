@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Terminal, Github, Twitter, Disc as Discord, ArrowUpRight } from "lucide-react";
+import { Github, Twitter, Disc as Discord, ArrowUpRight } from "lucide-react";
+import { CodeQuestLogo } from "@/components/common/CodeQuestLogo";
 
 export function LandingFooter() {
   const [time, setTime] = useState("");
@@ -33,19 +34,11 @@ export function LandingFooter() {
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-12 border-b border-canvas-border">
           
           {/* Logo & Protocol info */}
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-canvas-card border border-canvas-hairline flex items-center justify-center text-volt">
-              <Terminal className="w-5 h-5" />
-            </div>
-            <div>
-              <span className="font-display text-lg font-extrabold text-editorial-white tracking-wider">
-                NEXUS
-              </span>
-              <span className="text-[10px] text-editorial-dim block uppercase tracking-widest">
-                Code Combat Engine // V2.4
-              </span>
-            </div>
-          </div>
+          <CodeQuestLogo
+            size="md"
+            subtitle="Code Combat Engine // V2.4"
+            badge="ARENA"
+          />
 
           {/* Live UTC Clock & Server Health */}
           <div className="flex flex-wrap items-center gap-4">
@@ -166,16 +159,16 @@ export function LandingFooter() {
           </div>
         </div>
 
-        {/* Monumental Kinetic Outlined NEXUS Wireframe Wordmark */}
+        {/* Monumental Kinetic Outlined CODEQUEST Wireframe Wordmark */}
         <div className="pt-12 overflow-hidden text-center">
           <div className="font-display font-black text-6xl sm:text-8xl md:text-9xl tracking-tighter text-stroke-subtle select-none hover:text-stroke-volt transition-all duration-500">
-            NEXUS
+            CODEQUEST
           </div>
         </div>
 
         {/* Bottom Copyright */}
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between text-[11px] text-editorial-dim gap-4">
-          <div>© {new Date().getFullYear()} NEXUS Inc. All rights reserved. Real-time engineering combat platform.</div>
+          <div>© {new Date().getFullYear()} CodeQuest Inc. All rights reserved. Real-time engineering combat platform.</div>
           <div className="font-mono">ENCRYPTED // DISTRIBUTED // VERIFIED</div>
         </div>
 

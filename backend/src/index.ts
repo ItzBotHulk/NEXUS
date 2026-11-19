@@ -46,7 +46,7 @@ app.use("/api/", apiRateLimiter);
 app.get("/health", (_req, res) => {
   res.json({
     status: "healthy",
-    service: "NEXUS Core Backend (REST + Socket.io)",
+    service: "CodeQuest Core Backend (REST + Socket.io)",
     uptime: Math.round(process.uptime()),
     timestamp: new Date().toISOString(),
   });
@@ -113,7 +113,7 @@ if (env.KEEP_ALIVE && env.SELF_URL) {
 }
 
 server.listen(PORT, "0.0.0.0", () => {
-  console.log(`🚀 NEXUS Backend server running on port ${PORT}`);
+  console.log(`🚀 CodeQuest Backend server running on port ${PORT}`);
   console.log(`⚡ Liveness: http://localhost:${PORT}/health`);
   console.log(`🔍 Readiness: http://localhost:${PORT}/ready`);
   console.log(`⚔️ Socket.io realtime ready on ws://localhost:${PORT}`);

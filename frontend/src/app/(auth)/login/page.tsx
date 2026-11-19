@@ -4,7 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
-import { Terminal, Lock, Mail, ArrowRight, AlertCircle, Building2, Code2 } from "lucide-react";
+import { Lock, Mail, ArrowRight, AlertCircle, Building2, Code2 } from "lucide-react";
+import { CodeQuestLogo } from "@/components/common/CodeQuestLogo";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -52,15 +53,10 @@ export default function LoginPage() {
       {/* Background glow accents */}
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[550px] h-[320px] bg-nexus-purple/15 blur-[120px] rounded-full pointer-events-none" />
 
-      <div className="sm:mx-auto sm:w-full sm:max-w-md relative z-10 text-center">
-        <Link href="/" className="inline-flex items-center gap-2.5 mb-6 group">
-          <div className="w-12 h-12 rounded-xl bg-gradient-to-tr from-nexus-purple to-nexus-blue p-0.5 shadow-glow-purple">
-            <div className="w-full h-full bg-background rounded-[10px] flex items-center justify-center">
-              <Terminal className="w-6 h-6 text-nexus-purpleGlow" />
-            </div>
-          </div>
-          <span className="text-2xl font-bold font-mono text-white tracking-wider">NEXUS</span>
-        </Link>
+      <div className="sm:mx-auto sm:w-full sm:max-w-md relative z-10 text-center flex flex-col items-center">
+        <div className="mb-6">
+          <CodeQuestLogo size="lg" href="/" subtitle="Combat • Duels • Hiring" />
+        </div>
         <h2 className="text-2xl font-extrabold text-white">Welcome back</h2>
         <p className="mt-2 text-sm text-slate-400">
           Sign in to your Developer workspace or Company recruiter portal

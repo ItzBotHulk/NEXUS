@@ -114,7 +114,7 @@ export default function RulesAndPerksPage() {
                     Protocol 01: Zero Tolerance Anti-Cheat & Plagiarism
                   </h3>
                   <p className="text-xs text-slate-300 leading-relaxed">
-                    NEXUS runs continuous telemetry during 1v1 battles and company challenges. Tab-switching,
+                    CodeQuest runs continuous telemetry during 1v1 battles and company challenges. Tab-switching,
                     clipboard injection anomalies, and AST code similarities are analyzed in real time.
                     Collusion or AI auto-generation in rated contests results in immediate rating reset
                     and disqualification from enterprise hiring tracks.
@@ -212,7 +212,7 @@ export default function RulesAndPerksPage() {
                 Verifiable Proof-of-Skill Portfolio
               </h3>
               <p className="text-xs text-slate-300 leading-relaxed">
-                Share your live NEXUS profile with prospective employers as undeniable, objective proof of
+                Share your live CodeQuest profile with prospective employers as undeniable, objective proof of
                 your coding speed, clean code habits, and problem-solving composure.
               </p>
             </div>

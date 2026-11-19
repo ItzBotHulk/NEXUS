@@ -9,7 +9,7 @@ export function WhatYouCanDo() {
             <span>Core Capabilities</span>
           </div>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-[#EEF1F5] tracking-tight font-sans">
-            What you can do on NEXUS
+            What you can do on CodeQuest
           </h2>
           <p className="mt-2 text-sm text-[#9EABC0] leading-relaxed">
             Four interconnected systems designed to turn algorithm practice into a competitive, verifiable discipline.

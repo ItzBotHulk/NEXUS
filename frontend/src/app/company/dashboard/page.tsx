@@ -483,7 +483,7 @@ export default function CompanyDashboardPage() {
             <div className="space-y-4 text-xs">
               <div className="grid grid-cols-2 gap-3">
                 <div className="p-3 rounded-xl bg-[#0C0F17] border border-surface-border">
-                  <div className="text-slate-400 mb-0.5">Verified NEXUS Rating</div>
+                  <div className="text-slate-400 mb-0.5">Verified CodeQuest Rating</div>
                   <div className="text-lg font-bold font-mono text-nexus-blue">
                     {selectedCandidate.user.profile?.rating || 1200} Elo
                   </div>

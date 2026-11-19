@@ -410,7 +410,7 @@ export default function ProblemStudioPage() {
         <EmptyState
           icon={AlertCircle}
           title="Problem Not Found"
-          description={`The requested problem slug "${slug}" does not exist in the NEXUS problem repository.`}
+          description={`The requested problem slug "${slug}" does not exist in the CodeQuest problem repository.`}
           action={{
             label: "Browse All Problems",
             onClick: () => router.push("/problems"),

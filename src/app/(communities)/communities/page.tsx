@@ -183,7 +183,7 @@ export default function CommunitiesBrowsePage() {
           <div>
             <div className="flex items-center gap-2 mb-2">
               <span className="px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-cyan-950/70 text-cyan-400 border border-cyan-800/40">
-                Nexus Hub
+                CodeQuest Hub
               </span>
               <span className="text-xs text-slate-400">Social Practice & Duels</span>
             </div>
@@ -321,7 +321,7 @@ export default function CommunitiesBrowsePage() {
             </h3>
             <p className="text-xs text-slate-400 mt-1 max-w-sm">
               {activeTab === "joined"
-                ? "Join the official NEXUS community to discuss problems, meet other engineers, and participate in contests."
+                ? "Join the official CodeQuest community to discuss problems, meet other engineers, and participate in contests."
                 : "Try adjusting your search query or create a new community."}
             </p>
 
@@ -394,7 +394,7 @@ export default function CommunitiesBrowsePage() {
                   Community URL slug
                 </label>
                 <div className="flex items-center rounded-lg bg-[#121722] border border-[#1E2638] overflow-hidden text-xs">
-                  <span className="px-3 text-slate-500 font-mono">nexus.com/</span>
+                  <span className="px-3 text-slate-500 font-mono">codequest.com/</span>
                   <input
                     type="text"
                     required

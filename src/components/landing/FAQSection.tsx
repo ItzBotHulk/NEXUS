@@ -9,12 +9,12 @@ export function FAQSection() {
     },
     {
       question: "How does the rating and matchmaking system work?",
-      answer: "NEXUS implements an automated Elo rating algorithm starting at 1200. Duels match players within ±350 Elo. Ratings adjust after every duel based on outcome, time elapsed, and relative opponent difficulty.",
+      answer: "CodeQuest implements an automated Elo rating algorithm starting at 1200. Duels match players within ±350 Elo. Ratings adjust after every duel based on outcome, time elapsed, and relative opponent difficulty.",
       icon: Trophy,
     },
     {
       question: "What integrity and anti-cheat signals are monitored?",
-      answer: "During proctored hiring challenges, NEXUS monitors client-side integrity signals: window focus loss, tab switch frequency, paste volume spikes, and submission timeline diffs. No unauthorized webcam or mic access is ever performed.",
+      answer: "During proctored hiring challenges, CodeQuest monitors client-side integrity signals: window focus loss, tab switch frequency, paste volume spikes, and submission timeline diffs. No unauthorized webcam or mic access is ever performed.",
       icon: Lock,
     },
     {

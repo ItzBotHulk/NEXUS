@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CodeQuest Logo Concepts</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0B0F17;
+      color: #F1F5F9;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      padding: 40px;
+    }
+    h1 { font-size: 28px; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 8px; color: #FFFFFF; }
+    p.subtitle { color: #94A3B8; font-size: 14px; margin-bottom: 32px; font-family: monospace; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 24px; }
+    .card {
+      background: #111827;
+      border: 1px solid #1F2937;
+      border-radius: 16px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #1F2937;
+      padding-bottom: 12px;
+    }
+    .card-title { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #38BDF8; font-family: monospace; }
+    .preview-box {
+      background: #070A10;
+      border: 1px dashed #1E293B;
+      border-radius: 12px;
+      padding: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 140px;
+    }
+    .preview-box.light {
+      background: #F8FAFC;
+      border-color: #E2E8F0;
+    }
+    .scales {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      justify-content: center;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(56, 189, 248, 0.1);
+      color: #38BDF8;
+      border: 1px solid rgba(56, 189, 248, 0.2);
+    }
+  </style>
+</head>
+<body>
+  <h1>CodeQuest // Brand Identity & Vector Logo System</h1>
+  <p class="subtitle">System Architecture • Mathematical Precision Vector Glyph • Dark/Light Palettes</p>
+
+  <div class="grid">
+    <!-- Concept 1: Quest Compass & Code Brackets -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Concept 1: Primary Vector Mark (Code + Quest Star)</span>
+        <span class="badge">Recommended</span>
+      </div>
+      <div class="preview-box">
+        <!-- SVG Vector Lockup -->
+        <div style="display: flex; align-items: center; gap: 14px;">
+          <!-- Mark -->
+          <svg width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="cq-cyan-grad" x1="0" y1="0" x2="44" y2="44" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#00F0FF"/>
+                <stop offset="100%" stop-color="#0284C7"/>
+              </linearGradient>
+              <linearGradient id="cq-volt-grad" x1="44" y1="0" x2="0" y2="44" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#DFFF00"/>
+                <stop offset="100%" stop-color="#10B981"/>
+              </linearGradient>
+              <linearGradient id="cq-shard-glow" x1="22" y1="6" x2="22" y2="38" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FFFFFF"/>
+                <stop offset="50%" stop-color="#38BDF8"/>
+                <stop offset="100%" stop-color="#0284C7"/>
+              </linearGradient>
+              <filter id="cq-glow" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="2" result="blur"/>
+                <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+              </filter>
+            </defs>
+            <!-- Rounded Base Plate -->
+            <rect x="1" y="1" width="42" height="42" rx="10" fill="#0C1322" stroke="#1E293B" stroke-width="1.5"/>
+            <!-- Left Bracket Chevron < -->
+            <path d="M16 14L8 22L16 30" stroke="url(#cq-cyan-grad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Right Bracket Chevron > -->
+            <path d="M28 14L36 22L28 30" stroke="url(#cq-volt-grad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Center Quest Star / Compass Needle -->
+            <!-- North-South needle -->
+            <polygon points="22,7 24.5,22 22,25 19.5,22" fill="url(#cq-shard-glow)" filter="url(#cq-glow)"/>
+            <polygon points="22,37 24.5,22 22,19 19.5,22" fill="url(#cq-volt-grad)"/>
+            <!-- East-West needle points -->
+            <polygon points="15,22 22,20.5 25,22 22,23.5" fill="#38BDF8"/>
+            <polygon points="29,22 22,20.5 19,22 22,23.5" fill="#A3E635"/>
+            <!-- Core Spark -->
+            <circle cx="22" cy="22" r="2" fill="#FFFFFF"/>
+          </svg>
+
+          <!-- Wordmark -->
+          <div style="display: flex; flex-direction: column;">
+            <div style="display: flex; align-items: baseline; gap: 2px;">
+              <span style="font-size: 22px; font-weight: 900; letter-spacing: -0.03em; color: #FFFFFF;">Code</span>
+              <span style="font-size: 22px; font-weight: 900; letter-spacing: -0.03em; background: linear-gradient(135deg, #00F0FF, #DFFF00); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Quest</span>
+            </div>
+            <span style="font-family: monospace; font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: #64748B;">Combat • Duels • Hiring</span>
+          </div>
+        </div>
+      </div>
+      <p style="font-size: 13px; color: #94A3B8; line-height: 1.5;">Combines precision programming brackets <code>&lt; /&gt;</code> with an adventurer's compass needle and north-star spark. Symbolizes algorithmic questing and career progression.</p>
+    </div>
+
+    <!-- Scaled Variants -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Scalability Matrix (16px, 24px, 32px, 48px)</span>
+        <span class="badge">Multi-Resolution</span>
+      </div>
+      <div class="preview-box">
+        <div class="scales">
+          <!-- 16px Favicon -->
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 6px;">
+            <svg width="16" height="16" viewBox="0 0 44 44" fill="none">
+              <rect x="2" y="2" width="40" height="40" rx="9" fill="#0C1322" stroke="#38BDF8" stroke-width="2"/>
+              <path d="M15 14L8 22L15 30" stroke="#00F0FF" stroke-width="4" stroke-linecap="round"/>
+              <path d="M29 14L36 22L29 30" stroke="#DFFF00" stroke-width="4" stroke-linecap="round"/>
+              <polygon points="22,9 25,22 22,35 19,22" fill="#FFFFFF"/>
+            </svg>
+            <span style="font-size: 10px; font-family: monospace; color: #64748B;">16px</span>
+          </div>
+
+          <!-- 24px Header Small -->
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 6px;">
+            <svg width="24" height="24" viewBox="0 0 44 44" fill="none">
+              <rect x="2" y="2" width="40" height="40" rx="9" fill="#0C1322" stroke="#1E293B" stroke-width="2"/>
+              <path d="M16 14L8 22L16 30" stroke="#00F0FF" stroke-width="3.5" stroke-linecap="round"/>
+              <path d="M28 14L36 22L28 30" stroke="#DFFF00" stroke-width="3.5" stroke-linecap="round"/>
+              <polygon points="22,8 24.5,22 22,36 19.5,22" fill="#38BDF8"/>
+              <circle cx="22" cy="22" r="2.5" fill="#FFFFFF"/>
+            </svg>
+            <span style="font-size: 10px; font-family: monospace; color: #64748B;">24px</span>
+          </div>
+
+          <!-- 32px Standard Nav -->
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 6px;">
+            <svg width="32" height="32" viewBox="0 0 44 44" fill="none">
+              <rect x="2" y="2" width="40" height="40" rx="9" fill="#0C1322" stroke="#1E293B" stroke-width="1.8"/>
+              <path d="M16 14L8 22L16 30" stroke="#00F0FF" stroke-width="3" stroke-linecap="round"/>
+              <path d="M28 14L36 22L28 30" stroke="#DFFF00" stroke-width="3" stroke-linecap="round"/>
+              <polygon points="22,7 24.5,22 22,25 19.5,22" fill="#38BDF8"/>
+              <polygon points="22,37 24.5,22 22,19 19.5,22" fill="#10B981"/>
+              <circle cx="22" cy="22" r="2" fill="#FFFFFF"/>
+            </svg>
+            <span style="font-size: 10px; font-family: monospace; color: #64748B;">32px</span>
+          </div>
+
+          <!-- 48px Hero / Banner -->
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 6px;">
+            <svg width="48" height="48" viewBox="0 0 44 44" fill="none">
+              <rect x="2" y="2" width="40" height="40" rx="10" fill="#0C1322" stroke="#1E293B" stroke-width="1.5"/>
+              <path d="M16 14L8 22L16 30" stroke="#00F0FF" stroke-width="3" stroke-linecap="round"/>
+              <path d="M28 14L36 22L28 30" stroke="#DFFF00" stroke-width="3" stroke-linecap="round"/>
+              <polygon points="22,7 24.5,22 22,25 19.5,22" fill="#38BDF8"/>
+              <polygon points="22,37 24.5,22 22,19 19.5,22" fill="#10B981"/>
+              <circle cx="22" cy="22" r="2" fill="#FFFFFF"/>
+            </svg>
+            <span style="font-size: 10px; font-family: monospace; color: #64748B;">48px</span>
+          </div>
+        </div>
+      </div>
+      <p style="font-size: 13px; color: #94A3B8; line-height: 1.5;">Maintains distinct geometry and clear visual punch across all form factors from the browser tab icon to high-DPI retina displays.</p>
+    </div>
+
+    <!-- Light Surface Contrast -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Light Surface Adaptation</span>
+        <span class="badge">Accessible</span>
+      </div>
+      <div class="preview-box light">
+        <div style="display: flex; align-items: center; gap: 14px;">
+          <svg width="40" height="40" viewBox="0 0 44 44" fill="none">
+            <rect x="1" y="1" width="42" height="42" rx="10" fill="#0F172A" stroke="#CBD5E1" stroke-width="1.5"/>
+            <path d="M16 14L8 22L16 30" stroke="#0284C7" stroke-width="3" stroke-linecap="round"/>
+            <path d="M28 14L36 22L28 30" stroke="#059669" stroke-width="3" stroke-linecap="round"/>
+            <polygon points="22,7 24.5,22 22,25 19.5,22" fill="#0284C7"/>
+            <polygon points="22,37 24.5,22 22,19 19.5,22" fill="#059669"/>
+            <circle cx="22" cy="22" r="2" fill="#FFFFFF"/>
+          </svg>
+          <div style="display: flex; flex-direction: column;">
+            <div style="display: flex; align-items: baseline; gap: 2px;">
+              <span style="font-size: 20px; font-weight: 900; letter-spacing: -0.03em; color: #0F172A;">Code</span>
+              <span style="font-size: 20px; font-weight: 900; letter-spacing: -0.03em; color: #0284C7;">Quest</span>
+            </div>
+            <span style="font-family: monospace; font-size: 9px; letter-spacing: 0.16em; text-transform: uppercase; color: #64748B;">Talent Engineering</span>
+          </div>
+        </div>
+      </div>
+      <p style="font-size: 13px; color: #94A3B8; line-height: 1.5;">High-contrast WCAG AAA legibility when exported or rendered on light documentation or print.</p>
+    </div>
+
+    <!-- Minimal Icon Lockup for Navbars -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Top Bar Compact Lockup</span>
+        <span class="badge">In-App UI</span>
+      </div>
+      <div class="preview-box">
+        <div style="display: flex; align-items: center; gap: 10px; background: #12161F; padding: 10px 16px; border-radius: 10px; border: 1px solid #1E2638;">
+          <svg width="26" height="26" viewBox="0 0 44 44" fill="none">
+            <rect x="2" y="2" width="40" height="40" rx="8" fill="#0C1322" stroke="#1E293B" stroke-width="1.5"/>
+            <path d="M16 14L8 22L16 30" stroke="#00F0FF" stroke-width="3" stroke-linecap="round"/>
+            <path d="M28 14L36 22L28 30" stroke="#DFFF00" stroke-width="3" stroke-linecap="round"/>
+            <polygon points="22,8 24,22 22,36 20,22" fill="#38BDF8"/>
+            <circle cx="22" cy="22" r="2" fill="#FFFFFF"/>
+          </svg>
+          <span style="font-size: 14px; font-weight: 800; font-family: monospace; letter-spacing: 0.05em; color: #FFFFFF;">CODEQUEST</span>
+          <span style="color: #334155; font-size: 12px;">/</span>
+          <span style="color: #94A3B8; font-size: 12px; font-weight: 500;">Practice</span>
+        </div>
+      </div>
+      <p style="font-size: 13px; color: #94A3B8; line-height: 1.5;">Fits seamlessly into the AppTopBar breadcrumbs and sidebar navigation headers.</p>
+    </div>
+  </div>
+</body>
+</html>

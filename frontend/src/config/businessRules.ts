@@ -1,4 +1,4 @@
-// NEXUS Business Rules & System Constants
+// CodeQuest Business Rules & System Constants
 // Single Source of Truth for Rating Tiers, Progression, XP, and B2B Challenge Credits
 
 export interface RatingTierInfo {
@@ -41,9 +41,9 @@ export const BUSINESS_RULES = {
   // Company Challenges & B2B Billing
   INITIAL_COMPANY_CREDITS: 3,
   TIER_CREDIT_PACKS: {
-    SPRINT: { price: 149, priceInCents: 14900, credits: 1, name: "NEXUS Single Sprint Challenge" },
-    PRO: { price: 499, priceInCents: 49900, credits: 5, name: "NEXUS Pro Hiring Hackathon" },
-    ENTERPRISE: { price: 1299, priceInCents: 129900, credits: 15, name: "NEXUS Enterprise Talent Arena" },
+    SPRINT: { price: 149, priceInCents: 14900, credits: 1, name: "CodeQuest Single Sprint Challenge" },
+    PRO: { price: 499, priceInCents: 49900, credits: 5, name: "CodeQuest Pro Hiring Hackathon" },
+    ENTERPRISE: { price: 1299, priceInCents: 129900, credits: 15, name: "CodeQuest Enterprise Talent Arena" },
   } as const,
 
   // Execution Limits

@@ -71,7 +71,7 @@ export default function CompanyPricingPage() {
       features: [
         "1 Branded Coding Challenge",
         "Up to 150 candidate submissions",
-        "Select from NEXUS curated problem bank",
+        "Select from CodeQuest curated problem bank",
         "Custom Rating Gate filter (e.g. Bronze 1200+ or Silver 1450+)",
         "Automated multi-language code execution",
         "Live real-time challenge leaderboard",
@@ -94,7 +94,7 @@ export default function CompanyPricingPage() {
         "Strict Rating Gate (Gold 1650+ / Diamond 1850+)",
         "Anti-cheat heuristics & tab-switch telemetry",
         "Code playback & execution efficiency profiling",
-        "Featured placement on NEXUS developer home feed",
+        "Featured placement on CodeQuest developer home feed",
         "1-Click ATS export (CSV, candidate scorecards)",
         "Direct interview request vouchers for top 10",
       ],
@@ -131,7 +131,7 @@ export default function CompanyPricingPage() {
         <div className="text-center max-w-3xl mx-auto mb-16">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-nexus-blue/10 border border-nexus-blue/30 text-xs font-semibold text-nexus-blue mb-4">
             <Trophy className="w-3.5 h-3.5" />
-            <span>NEXUS for Organizations & Enterprise</span>
+            <span>CodeQuest for Organizations & Enterprise</span>
           </div>
 
           <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white mb-5 leading-tight">
@@ -239,11 +239,11 @@ export default function CompanyPricingPage() {
                 <span>The Pre-Qualification Filter</span>
               </div>
               <h2 className="text-2xl sm:text-3xl font-extrabold text-white mb-4">
-                How NEXUS Rating Gating Protects Your Engineering Bandwidth
+                How CodeQuest Rating Gating Protects Your Engineering Bandwidth
               </h2>
               <p className="text-slate-300 text-sm leading-relaxed mb-6">
                 Most hiring challenges fail because recruiters receive thousands of incomplete,
-                copy-pasted submissions. On NEXUS, every candidate holds a verified Elo rating from
+                copy-pasted submissions. On CodeQuest, every candidate holds a verified Elo rating from
                 solving real algorithmic problems and winning 1v1 live duels.
               </p>
 

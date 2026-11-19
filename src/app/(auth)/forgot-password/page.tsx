@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Terminal, Mail, ArrowRight, AlertCircle, CheckCircle2 } from "lucide-react";
+import { Mail, ArrowRight, AlertCircle, CheckCircle2 } from "lucide-react";
+import { CodeQuestLogo } from "@/components/common/CodeQuestLogo";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -29,20 +30,10 @@ export default function ForgotPasswordPage() {
 
   return (
     <div className="min-h-screen bg-[#0A0D12] text-[#EEF1F5] flex flex-col justify-between py-12 px-4 sm:px-6 lg:px-8 selection:bg-[#00C8E5]/20 selection:text-[#00C8E5]">
-      <div className="sm:mx-auto sm:w-full sm:max-w-md text-center pt-8">
-        <Link
-          href="/login"
-          className="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-[#12161F] border border-[#1E2430] hover:border-[#00C8E5]/50 transition-all group shadow-sm mb-6"
-        >
-          <div className="w-8 h-8 rounded-lg bg-[#00C8E5]/15 border border-[#00C8E5]/30 flex items-center justify-center text-[#00C8E5]">
-            <Terminal className="w-4 h-4" />
-          </div>
-          <div className="text-left">
-            <div className="text-sm font-extrabold font-mono tracking-widest text-white">
-              NEXUS
-            </div>
-          </div>
-        </Link>
+      <div className="sm:mx-auto sm:w-full sm:max-w-md text-center pt-8 flex flex-col items-center">
+        <div className="mb-6">
+          <CodeQuestLogo size="md" href="/login" subtitle="Account Recovery" />
+        </div>
 
         <h1 className="text-2xl sm:text-3xl font-extrabold text-[#EEF1F5] tracking-tight">
           Reset your password

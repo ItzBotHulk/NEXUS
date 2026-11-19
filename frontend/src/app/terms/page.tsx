@@ -4,8 +4,8 @@ import { LandingNavbar } from "@/components/landing/Navbar";
 import { LandingFooter } from "@/components/landing/Footer";
 
 export const metadata = {
-  title: "Terms of Service — NEXUS",
-  description: "Terms and conditions governing competition, hiring challenges, and platform access on NEXUS.",
+  title: "Terms of Service — CodeQuest",
+  description: "Terms and conditions governing competition, hiring challenges, and platform access on CodeQuest.",
 };
 
 export default function TermsPage() {
@@ -33,7 +33,7 @@ export default function TermsPage() {
               1. Acceptable Use & Fair Competition
             </h2>
             <p>
-              NEXUS is an algorithmic competition and verified technical assessment platform. Users agree to write original solutions during rated 1v1 battles and proctored hiring contests.
+              CodeQuest is an algorithmic competition and verified technical assessment platform. Users agree to write original solutions during rated 1v1 battles and proctored hiring contests.
             </p>
             <p>
               Use of automated solver bots, proxy test runners, or collusion between matched accounts will result in immediate disqualification, rating forfeiture, and permanent account suspension.
@@ -46,7 +46,7 @@ export default function TermsPage() {
               2. Sandboxed Code Execution
             </h2>
             <p>
-              All code submitted to NEXUS is executed inside isolated worker sandboxes. Attempting to bypass kernel namespaces, probe host sockets, or execute denial-of-service loops is strictly prohibited and logged with client IP signatures.
+              All code submitted to CodeQuest is executed inside isolated worker sandboxes. Attempting to bypass kernel namespaces, probe host sockets, or execute denial-of-service loops is strictly prohibited and logged with client IP signatures.
             </p>
           </section>
 

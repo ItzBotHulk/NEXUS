@@ -20,6 +20,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { signOut, useSession } from "next-auth/react";
+import { CodeQuestLogo } from "@/components/common/CodeQuestLogo";
 
 export function DashboardSidebar() {
   const pathname = usePathname();
@@ -62,27 +63,11 @@ export function DashboardSidebar() {
     <aside className="w-64 h-screen fixed left-0 top-0 bg-canvas-subtle border-r border-canvas-hairline flex flex-col justify-between z-40 hidden md:flex select-none">
       {/* Top Brand Logo */}
       <div className="p-6 border-b border-canvas-border">
-        <Link href={isCompany ? "/company/dashboard" : "/dashboard"} className="flex items-center gap-3 group">
-          <div className="w-9 h-9 rounded-xl bg-canvas-card border border-canvas-hairline flex items-center justify-center transition-all group-hover:border-volt">
-            {isCompany ? (
-              <Building2 className="w-4 h-4 text-accent-cyan" />
-            ) : (
-              <Terminal className="w-4 h-4 text-volt" />
-            )}
-          </div>
-          <div>
-            <span className="text-base font-extrabold font-display text-editorial-white tracking-wider block">
-              NEXUS
-            </span>
-            <span
-              className={`text-[9px] uppercase tracking-widest block font-mono font-bold ${
-                isCompany ? "text-accent-cyan" : "text-volt"
-              }`}
-            >
-              {isCompany ? "COMPANY // PORTAL" : "DEVELOPER // ARENA"}
-            </span>
-          </div>
-        </Link>
+        <CodeQuestLogo
+          href={isCompany ? "/company/dashboard" : "/dashboard"}
+          size="sm"
+          subtitle={isCompany ? "COMPANY // PORTAL" : "DEVELOPER // ARENA"}
+        />
       </div>
 
       {/* Nav Menu Items */}

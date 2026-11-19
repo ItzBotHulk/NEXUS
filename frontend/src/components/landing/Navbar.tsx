@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useSession } from "next-auth/react";
+import { CodeQuestLogo } from "@/components/common/CodeQuestLogo";
 import {
   Code2,
   Swords,
@@ -25,26 +26,12 @@ export function LandingNavbar() {
     <header className="sticky top-0 z-50 w-full px-4 sm:px-6 lg:px-8 pt-3 pb-3">
       <div className="max-w-7xl mx-auto flex items-center justify-between rounded-2xl bg-canvas-card/80 backdrop-blur-xl border border-canvas-hairline px-4 sm:px-6 h-14 shadow-subtle">
         {/* Brand Logo */}
-        <Link
+        <CodeQuestLogo
           href={isCompany ? "/company/dashboard" : "/"}
-          className="flex items-center gap-3 group select-none"
-        >
-          <div className="w-8 h-8 rounded-lg bg-canvas-float border border-canvas-hairline flex items-center justify-center transition-all duration-300 group-hover:border-volt group-hover:scale-105">
-            {isCompany ? (
-              <Building2 className="w-4 h-4 text-accent-cyan" />
-            ) : (
-              <Terminal className="w-4 h-4 text-volt" />
-            )}
-          </div>
-          <div className="flex flex-col">
-            <span className="font-display text-base font-extrabold tracking-wider text-editorial-white group-hover:text-volt transition-colors">
-              NEXUS
-            </span>
-            <span className="font-mono text-[9px] uppercase tracking-widest text-editorial-dim">
-              v2.4 // PROTOCOL
-            </span>
-          </div>
-        </Link>
+          size="sm"
+          badge={isCompany ? "ENTERPRISE" : undefined}
+          subtitle={isCompany ? "Recruiter Portal" : "Protocol v2.4"}
+        />
 
         {/* Live Arena Status Pill */}
         <div className="hidden md:flex items-center gap-2 px-3 py-1 rounded-full bg-canvas-float border border-canvas-border text-[11px] font-mono text-editorial-muted">

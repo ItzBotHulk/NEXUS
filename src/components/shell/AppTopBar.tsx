@@ -3,6 +3,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { CodeQuestLogo } from "@/components/common/CodeQuestLogo";
 import {
   Code2,
   Search,
@@ -39,7 +40,7 @@ function getPageTitleFromPath(pathname: string): { title: string; subtitle?: str
   if (pathname.startsWith("/settings")) return { title: "Settings" };
   if (pathname.startsWith("/notifications")) return { title: "Notifications" };
   if (pathname.startsWith("/search")) return { title: "Search" };
-  return { title: "NEXUS" };
+  return { title: "CodeQuest" };
 }
 
 export function AppTopBar({
@@ -91,17 +92,11 @@ export function AppTopBar({
           <Menu className="w-5 h-5" />
         </button>
 
-        <Link
+        <CodeQuestLogo
           href="/dashboard"
-          className="flex items-center gap-2 font-bold text-sm text-white tracking-tight shrink-0 hover:opacity-90 transition-opacity"
-        >
-          <div className="w-7 h-7 rounded-lg bg-cyan-600 flex items-center justify-center text-white shadow-sm">
-            <Code2 className="w-4 h-4 stroke-[2.4]" />
-          </div>
-          <span className="hidden sm:inline-block font-mono tracking-tight text-white">
-            NEXUS
-          </span>
-        </Link>
+          size="xs"
+          variant="full"
+        />
 
         <span className="text-[#2B3547] hidden sm:inline-block">/</span>
 

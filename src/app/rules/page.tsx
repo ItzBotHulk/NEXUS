@@ -123,7 +123,7 @@ export default function RulesPage() {
                     Rule 01: Zero-Tolerance Sentinel Anti-Cheat
                   </h3>
                   <p className="text-xs text-slate-300 leading-relaxed">
-                    NEXUS executes automated telemetry on every submission. Tab-switching frequency,
+                    CodeQuest executes automated telemetry on every submission. Tab-switching frequency,
                     AST syntax similarity to online solutions, and clipboard paste bursts are analyzed
                     in real time. AI code generation or collusion in rated duels results in immediate
                     account suspension and permanent disqualification from all company hiring pools.
@@ -221,7 +221,7 @@ export default function RulesPage() {
                 Verifiable Proof-of-Skill Portfolio
               </h3>
               <p className="text-xs text-slate-300 leading-relaxed">
-                Share your live NEXUS profile with prospective employers as undeniable, objective proof of
+                Share your live CodeQuest profile with prospective employers as undeniable, objective proof of
                 your coding speed, clean code habits, and algorithmic depth.
               </p>
             </div>

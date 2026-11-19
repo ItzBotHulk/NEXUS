@@ -3,8 +3,11 @@ import "./globals.css";
 import { AuthProvider } from "@/components/providers/AuthProvider";
 
 export const metadata: Metadata = {
-  title: "NEXUS — Competitive Code Combat & Talent Engineering",
+  title: "CodeQuest — Competitive Code Combat & Talent Engineering",
   description: "Real-time multiplayer coding arenas, collaborative algorithmic studio, and rating-verified talent marketplace.",
+  icons: {
+    icon: "/favicon.svg",
+  },
 };
 
 export default function RootLayout({
