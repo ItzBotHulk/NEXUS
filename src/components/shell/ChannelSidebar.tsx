@@ -159,7 +159,7 @@ export function ChannelSidebar({
             <div className="truncate">
               <div className="flex items-center gap-1.5">
                 <span className="font-bold text-xs text-[#EEF1F5] truncate">
-                  {community?.name || "NEXUS Official"}
+                  {community?.name || "CodeQuest Official"}
                 </span>
               </div>
               <span className="text-[10px] text-[#9EABC0] font-mono block">

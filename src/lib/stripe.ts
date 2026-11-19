@@ -14,19 +14,19 @@ export interface CheckoutOptions {
 
 export const TIER_CONFIG = {
   SPRINT: {
-    name: "NEXUS Single Sprint Challenge",
+    name: "CodeQuest Single Sprint Challenge",
     priceInCents: 14900,
     credits: 1,
     tier: "SPRINT",
   },
   PRO: {
-    name: "NEXUS Pro Hiring Hackathon",
+    name: "CodeQuest Pro Hiring Hackathon",
     priceInCents: 49900,
     credits: 5,
     tier: "PRO",
   },
   ENTERPRISE: {
-    name: "NEXUS Enterprise Talent Arena",
+    name: "CodeQuest Enterprise Talent Arena",
     priceInCents: 129900,
     credits: 15,
     tier: "ENTERPRISE",

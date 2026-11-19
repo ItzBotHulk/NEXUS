@@ -24,9 +24,9 @@ async function ensureDefaultCommunities() {
 
   const nexus = await prisma.community.create({
     data: {
-      name: "NEXUS Official",
+      name: "CodeQuest Official",
       slug: "nexus-official",
-      description: "Official community for NEXUS competitors, challenge announcements, and developer discussions.",
+      description: "Official community for CodeQuest competitors, challenge announcements, and developer discussions.",
       icon: "⚡",
       ownerId: demoUser.id,
       members: {
@@ -55,7 +55,7 @@ async function ensureDefaultCommunities() {
         {
           channelId: general.id,
           userId: demoUser.id,
-          content: "Welcome to NEXUS Official! 🚀 Here you can coordinate 1v1 duels, share algorithm optimizations, and participate in hiring hackathons.",
+          content: "Welcome to CodeQuest Official! 🚀 Here you can coordinate 1v1 duels, share algorithm optimizations, and participate in hiring hackathons.",
         },
         {
           channelId: general.id,

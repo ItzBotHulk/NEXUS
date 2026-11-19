@@ -59,7 +59,7 @@ export default function PrivacyPage() {
               3. Data Retention & Deletion
             </h2>
             <p>
-              You may request full account and submission history deletion at any time by contacting our security and compliance team at privacy@nexus.dev. Account data is purged within 30 days of confirmation.
+              You may request full account and submission history deletion at any time by contacting our security and compliance team at privacy@codequest.dev. Account data is purged within 30 days of confirmation.
             </p>
           </section>
         </div>

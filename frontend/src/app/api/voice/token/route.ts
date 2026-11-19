@@ -60,7 +60,7 @@ export async function POST(req: NextRequest) {
       {
         iss: LIVEKIT_API_KEY,
         sub: user.id,
-        name: user.name || "NEXUS Competitor",
+        name: user.name || "CodeQuest Competitor",
         video: {
           room: roomName,
           roomJoin: true,
@@ -80,7 +80,7 @@ export async function POST(req: NextRequest) {
       token,
       url: LIVEKIT_URL,
       identity: user.id,
-      username: user.name || "NEXUS Competitor",
+      username: user.name || "CodeQuest Competitor",
       roomName,
     });
   } catch (error) {

@@ -20,12 +20,12 @@ export async function ensureDefaultCommunities() {
       });
     }
 
-    // 1. NEXUS Official
+    // 1. CodeQuest Official
     const nexusOfficial = await prisma.community.create({
       data: {
-        name: "NEXUS Official",
-        slug: "nexus-official",
-        description: "Official community for NEXUS competitors, challenge announcements, and developer discussions.",
+        name: "CodeQuest Official",
+        slug: "codequest-official",
+        description: "Official community for CodeQuest competitors, challenge announcements, and developer discussions.",
         icon: "⚡",
         ownerId: demoUser.id,
         members: {
@@ -54,7 +54,7 @@ export async function ensureDefaultCommunities() {
           {
             channelId: generalChannel.id,
             userId: demoUser.id,
-            content: "Welcome to NEXUS Official! 🚀 Here you can coordinate 1v1 duels, share algorithm optimizations, and participate in hiring hackathons.",
+            content: "Welcome to CodeQuest Official! 🚀 Here you can coordinate 1v1 duels, share algorithm optimizations, and participate in hiring hackathons.",
           },
           {
             channelId: generalChannel.id,

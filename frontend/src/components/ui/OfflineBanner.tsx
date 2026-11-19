@@ -42,7 +42,7 @@ export function OfflineBanner() {
           {!isBrowserOnline
             ? "You are currently offline. Check your internet connection."
             : status === "waking_up"
-            ? "Reconnecting to NEXUS realtime server (cold start wake-up)..."
+            ? "Reconnecting to CodeQuest realtime server (cold start wake-up)..."
             : status === "reconnecting"
             ? "Realtime socket disconnected. Reconnecting..."
             : "Offline mode active. Realtime updates are paused."}

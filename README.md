@@ -1,6 +1,6 @@
-# ⚔️ NEXUS - Competitive Coding & B2B Talent Hiring Platform
+# ⚔️ CodeQuest - Competitive Coding & B2B Talent Hiring Platform
 
-NEXUS is an elite competitive coding and B2B tech talent evaluation platform built for high-stakes 1v1 developer duels, real-time collaboration communities, LiveKit audio hubs, algorithmic contest scoring, and verified recruiting pipelines with anti-cheat Sentinel heuristics.
+CodeQuest is an elite competitive coding and B2B tech talent evaluation platform built for high-stakes 1v1 developer duels, real-time collaboration communities, LiveKit audio hubs, algorithmic contest scoring, and verified recruiting pipelines with anti-cheat Sentinel heuristics.
 
 ```
 NEXUS/

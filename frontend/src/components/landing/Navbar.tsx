@@ -10,14 +10,12 @@ import {
   Swords,
   Trophy,
   Building2,
-  Briefcase,
   FileCode,
   ArrowRight,
   User,
-  Sparkles,
   Menu,
   X,
-  Zap,
+  Compass,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -38,7 +36,7 @@ export function LandingNavbar() {
   // Track scroll position for dynamic glassmorphic elevation
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 15);
+      setIsScrolled(window.scrollY > 10);
     };
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
@@ -50,15 +48,15 @@ export function LandingNavbar() {
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full px-4 sm:px-6 lg:px-8 pt-3 pb-2 transition-all duration-300">
+    <header className="sticky top-0 z-50 w-full px-4 sm:px-6 lg:px-8 pt-3 pb-2 transition-all duration-200">
       <div
-        className={`max-w-7xl mx-auto flex items-center justify-between rounded-2xl transition-all duration-300 px-4 sm:px-6 h-14 sm:h-15 ${
+        className={`max-w-7xl mx-auto flex items-center justify-between rounded-lg transition-all duration-200 px-4 sm:px-6 h-14 ${
           isScrolled
-            ? "bg-[#090D16]/92 backdrop-blur-2xl border border-white/[0.12] shadow-[0_16px_40px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.14)]"
-            : "bg-[#0B0F18]/80 backdrop-blur-xl border border-white/[0.08] shadow-[0_12px_32px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.1)]"
+            ? "bg-[#0B0F17]/95 backdrop-blur-md border border-slate-800 shadow-lg"
+            : "bg-[#0B0F17]/80 backdrop-blur-md border border-slate-800/80 shadow-md"
         }`}
       >
-        {/* Brand Logo with micro-glow hover */}
+        {/* Brand Logo */}
         <div className="flex items-center gap-3">
           <CodeQuestLogo
             href={isCompany ? "/company/dashboard" : "/"}
@@ -67,52 +65,51 @@ export function LandingNavbar() {
           />
         </div>
 
-        {/* Center Nav Links - Interactive Glass Pills */}
-        <nav className="hidden md:flex items-center gap-2 lg:gap-3 text-xs font-mono uppercase tracking-wider">
+        {/* Center Nav Links - Sentence-case plain copy, UI sans font, 6-8px radii */}
+        <nav className="hidden md:flex items-center gap-1.5 text-sm font-medium">
           {isCompany ? (
             <>
               <Link
                 href="/company/dashboard"
-                className={`group px-3.5 py-1.5 rounded-xl transition-all duration-200 flex items-center gap-2 ${
+                className={`px-3 py-1.5 rounded-md transition-colors flex items-center gap-2 ${
                   isActive("/company/dashboard")
-                    ? "bg-white/[0.09] text-editorial-white border border-white/[0.14] font-semibold shadow-sm"
-                    : "text-editorial-muted hover:text-editorial-white hover:bg-white/[0.05] border border-transparent hover:border-white/[0.08]"
+                    ? "bg-white/[0.08] text-white"
+                    : "text-slate-300 hover:text-white hover:bg-white/[0.05]"
                 }`}
               >
-                <Building2 className="w-3.5 h-3.5 text-volt transition-transform group-hover:scale-110" />
-                <span>Contests & Candidates</span>
+                <Building2 className="w-4 h-4 text-cyan-400" />
+                <span>Contests & candidates</span>
               </Link>
               <Link
                 href="/problems"
-                className={`group px-3.5 py-1.5 rounded-xl transition-all duration-200 flex items-center gap-2 ${
+                className={`px-3 py-1.5 rounded-md transition-colors flex items-center gap-2 ${
                   isActive("/problems")
-                    ? "bg-white/[0.09] text-editorial-white border border-white/[0.14] font-semibold shadow-sm"
-                    : "text-editorial-muted hover:text-editorial-white hover:bg-white/[0.05] border border-transparent hover:border-white/[0.08]"
+                    ? "bg-white/[0.08] text-white"
+                    : "text-slate-300 hover:text-white hover:bg-white/[0.05]"
                 }`}
               >
-                <FileCode className="w-3.5 h-3.5 text-combat-cyan transition-transform group-hover:scale-110" />
-                <span>Problem Library</span>
+                <FileCode className="w-4 h-4 text-cyan-400" />
+                <span>Problem library</span>
               </Link>
               <Link
                 href="/leaderboard"
-                className={`group px-3.5 py-1.5 rounded-xl transition-all duration-200 flex items-center gap-2 ${
+                className={`px-3 py-1.5 rounded-md transition-colors flex items-center gap-2 ${
                   isActive("/leaderboard")
-                    ? "bg-white/[0.09] text-editorial-white border border-white/[0.14] font-semibold shadow-sm"
-                    : "text-editorial-muted hover:text-editorial-white hover:bg-white/[0.05] border border-transparent hover:border-white/[0.08]"
+                    ? "bg-white/[0.08] text-white"
+                    : "text-slate-300 hover:text-white hover:bg-white/[0.05]"
                 }`}
               >
-                <Trophy className="w-3.5 h-3.5 text-amber-400 transition-transform group-hover:scale-110" />
+                <Trophy className="w-4 h-4 text-amber-400" />
                 <span>Leaderboard</span>
               </Link>
               <Link
                 href="/company/pricing"
-                className={`group px-3.5 py-1.5 rounded-xl transition-all duration-200 flex items-center gap-1.5 ${
+                className={`px-3 py-1.5 rounded-md transition-colors flex items-center gap-1.5 ${
                   isActive("/company/pricing")
-                    ? "bg-volt/15 text-volt border border-volt/40 font-bold shadow-[0_0_12px_rgba(196,248,42,0.2)]"
-                    : "bg-volt/10 text-volt hover:bg-volt/15 border border-volt/25 hover:border-volt/40 font-semibold"
+                    ? "bg-cyan-500/10 text-cyan-400 border border-cyan-500/30"
+                    : "text-slate-300 hover:text-cyan-400 hover:bg-white/[0.05]"
                 }`}
               >
-                <Sparkles className="w-3 h-3 text-volt" />
                 <span>Pricing</span>
               </Link>
             </>
@@ -120,133 +117,134 @@ export function LandingNavbar() {
             <>
               <Link
                 href="/problems"
-                className={`group px-3.5 py-1.5 rounded-xl transition-all duration-200 flex items-center gap-2 ${
+                className={`px-3 py-1.5 rounded-md transition-colors flex items-center gap-2 ${
                   isActive("/problems")
-                    ? "bg-white/[0.09] text-editorial-white border border-white/[0.14] font-semibold shadow-sm"
-                    : "text-editorial-muted hover:text-editorial-white hover:bg-white/[0.05] border border-transparent hover:border-white/[0.08]"
+                    ? "bg-white/[0.08] text-white"
+                    : "text-slate-300 hover:text-white hover:bg-white/[0.05]"
                 }`}
               >
-                <Code2 className="w-3.5 h-3.5 text-combat-cyan transition-transform group-hover:scale-110" />
+                <Code2 className="w-4 h-4 text-cyan-400" />
                 <span>Practice</span>
               </Link>
               <Link
+                href="/study-plans"
+                className={`px-3 py-1.5 rounded-md transition-colors flex items-center gap-2 ${
+                  isActive("/study-plans")
+                    ? "bg-white/[0.08] text-white"
+                    : "text-slate-300 hover:text-white hover:bg-white/[0.05]"
+                }`}
+              >
+                <Compass className="w-4 h-4 text-cyan-400" />
+                <span>Study plans</span>
+              </Link>
+              <Link
                 href="/battle"
-                className={`group px-3.5 py-1.5 rounded-xl transition-all duration-200 flex items-center gap-2 ${
+                className={`px-3 py-1.5 rounded-md transition-colors flex items-center gap-2 ${
                   isActive("/battle")
-                    ? "bg-white/[0.09] text-editorial-white border border-white/[0.14] font-semibold shadow-sm"
-                    : "text-editorial-muted hover:text-editorial-white hover:bg-white/[0.05] border border-transparent hover:border-white/[0.08]"
+                    ? "bg-white/[0.08] text-white"
+                    : "text-slate-300 hover:text-white hover:bg-white/[0.05]"
                 }`}
               >
-                <Swords className="w-3.5 h-3.5 text-volt transition-transform group-hover:scale-110" />
-                <span>1v1 Arena</span>
-                <span className="w-1.5 h-1.5 rounded-full bg-volt animate-pulse" />
+                <Swords className="w-4 h-4 text-cyan-400" />
+                <span>Battle</span>
               </Link>
               <Link
-                href="/opportunities"
-                className={`group px-3.5 py-1.5 rounded-xl transition-all duration-200 flex items-center gap-2 ${
-                  isActive("/opportunities")
-                    ? "bg-white/[0.09] text-editorial-white border border-white/[0.14] font-semibold shadow-sm"
-                    : "text-editorial-muted hover:text-editorial-white hover:bg-white/[0.05] border border-transparent hover:border-white/[0.08]"
+                href="/contests"
+                className={`px-3 py-1.5 rounded-md transition-colors flex items-center gap-2 ${
+                  isActive("/contests") || isActive("/opportunities")
+                    ? "bg-white/[0.08] text-white"
+                    : "text-slate-300 hover:text-white hover:bg-white/[0.05]"
                 }`}
               >
-                <Briefcase className="w-3.5 h-3.5 text-sky-400 transition-transform group-hover:scale-110" />
-                <span>Opportunities</span>
-              </Link>
-              <Link
-                href="/leaderboard"
-                className={`group px-3.5 py-1.5 rounded-xl transition-all duration-200 flex items-center gap-2 ${
-                  isActive("/leaderboard")
-                    ? "bg-white/[0.09] text-editorial-white border border-white/[0.14] font-semibold shadow-sm"
-                    : "text-editorial-muted hover:text-editorial-white hover:bg-white/[0.05] border border-transparent hover:border-white/[0.08]"
-                }`}
-              >
-                <Trophy className="w-3.5 h-3.5 text-amber-400 transition-transform group-hover:scale-110" />
-                <span>Rankings</span>
+                <Trophy className="w-4 h-4 text-cyan-400" />
+                <span>Contests</span>
               </Link>
             </>
           ) : (
             <>
               <Link
                 href="/problems"
-                className={`group px-3.5 py-1.5 rounded-xl transition-all duration-200 flex items-center gap-2 ${
+                className={`px-3 py-1.5 rounded-md transition-colors flex items-center gap-2 ${
                   isActive("/problems")
-                    ? "bg-white/[0.09] text-editorial-white border border-white/[0.14] font-semibold shadow-sm"
-                    : "text-editorial-muted hover:text-editorial-white hover:bg-white/[0.05] border border-transparent hover:border-white/[0.08]"
+                    ? "bg-white/[0.08] text-white"
+                    : "text-slate-300 hover:text-white hover:bg-white/[0.05]"
                 }`}
               >
-                <Code2 className="w-3.5 h-3.5 text-combat-cyan transition-transform group-hover:scale-110" />
+                <Code2 className="w-4 h-4 text-cyan-400" />
                 <span>Practice</span>
               </Link>
               <Link
-                href="/battle"
-                className={`group px-3.5 py-1.5 rounded-xl transition-all duration-200 flex items-center gap-2 ${
-                  isActive("/battle")
-                    ? "bg-white/[0.09] text-editorial-white border border-white/[0.14] font-semibold shadow-sm"
-                    : "text-editorial-muted hover:text-editorial-white hover:bg-white/[0.05] border border-transparent hover:border-white/[0.08]"
+                href="/study-plans"
+                className={`px-3 py-1.5 rounded-md transition-colors flex items-center gap-2 ${
+                  isActive("/study-plans")
+                    ? "bg-white/[0.08] text-white"
+                    : "text-slate-300 hover:text-white hover:bg-white/[0.05]"
                 }`}
               >
-                <Swords className="w-3.5 h-3.5 text-volt transition-transform group-hover:scale-110" />
-                <span>1v1 Battle</span>
-                <span className="w-1.5 h-1.5 rounded-full bg-volt animate-pulse" />
+                <Compass className="w-4 h-4 text-cyan-400" />
+                <span>Study plans</span>
               </Link>
               <Link
-                href="/opportunities"
-                className={`group px-3.5 py-1.5 rounded-xl transition-all duration-200 flex items-center gap-2 ${
-                  isActive("/opportunities")
-                    ? "bg-white/[0.09] text-editorial-white border border-white/[0.14] font-semibold shadow-sm"
-                    : "text-editorial-muted hover:text-editorial-white hover:bg-white/[0.05] border border-transparent hover:border-white/[0.08]"
+                href="/battle"
+                className={`px-3 py-1.5 rounded-md transition-colors flex items-center gap-2 ${
+                  isActive("/battle")
+                    ? "bg-white/[0.08] text-white"
+                    : "text-slate-300 hover:text-white hover:bg-white/[0.05]"
                 }`}
               >
-                <Briefcase className="w-3.5 h-3.5 text-sky-400 transition-transform group-hover:scale-110" />
-                <span>Opportunities</span>
+                <Swords className="w-4 h-4 text-cyan-400" />
+                <span>Battle</span>
+              </Link>
+              <Link
+                href="/contests"
+                className={`px-3 py-1.5 rounded-md transition-colors flex items-center gap-2 ${
+                  isActive("/contests") || isActive("/opportunities")
+                    ? "bg-white/[0.08] text-white"
+                    : "text-slate-300 hover:text-white hover:bg-white/[0.05]"
+                }`}
+              >
+                <Trophy className="w-4 h-4 text-cyan-400" />
+                <span>Contests</span>
               </Link>
               <Link
                 href="/company/pricing"
-                className={`group px-3.5 py-1.5 rounded-xl transition-all duration-200 flex items-center gap-2 ${
+                className={`px-3 py-1.5 rounded-md transition-colors flex items-center gap-2 ${
                   isActive("/company/pricing")
-                    ? "bg-volt/15 text-volt border border-volt/40 font-bold shadow-[0_0_12px_rgba(196,248,42,0.15)]"
-                    : "bg-volt/[0.07] text-volt/95 hover:bg-volt/[0.14] border border-volt/25 hover:border-volt/40 font-semibold"
+                    ? "bg-cyan-500/10 text-cyan-400 border border-cyan-500/30"
+                    : "text-slate-300 hover:text-cyan-400 hover:bg-white/[0.05]"
                 }`}
               >
-                <Building2 className="w-3.5 h-3.5 text-volt transition-transform group-hover:scale-110" />
-                <span>For Employers</span>
-                <Sparkles className="w-2.5 h-2.5 text-volt/80 animate-pulse" />
+                <Building2 className="w-4 h-4 text-cyan-400" />
+                <span>For employers</span>
               </Link>
             </>
           )}
         </nav>
 
         {/* Right CTA Actions */}
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex items-center gap-3">
           {isLoggedIn ? (
             <Link
               href={isCompany ? "/company/profile" : "/dashboard"}
-              className="group flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-canvas-float hover:bg-canvas-card border border-canvas-hairline hover:border-volt/50 text-xs font-mono font-medium text-editorial-white transition-all shadow-sm"
+              className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700 text-sm font-medium text-white transition-colors"
             >
-              <div className="w-5 h-5 rounded-lg bg-volt/10 border border-volt/30 flex items-center justify-center text-volt">
-                <User className="w-3 h-3" />
-              </div>
-              <span className="group-hover:text-volt transition-colors">
-                {session.user?.name?.split(" ")[0] || "Dashboard"}
-              </span>
+              <User className="w-4 h-4 text-cyan-400" />
+              <span>{session.user?.name?.split(" ")[0] || "Dashboard"}</span>
             </Link>
           ) : (
             <>
               <Link
                 href="/login"
-                className="hidden sm:inline-flex items-center px-3.5 py-2 rounded-xl text-xs font-mono font-semibold uppercase tracking-wider text-editorial-muted hover:text-editorial-white hover:bg-white/[0.05] border border-transparent hover:border-white/[0.08] transition-all"
+                className="hidden sm:inline-flex items-center px-3 py-1.5 text-sm font-medium text-slate-300 hover:text-white transition-colors"
               >
-                Sign In
+                Sign in
               </Link>
               <Link
                 href="/register"
-                className="group relative overflow-hidden px-4.5 py-2 rounded-xl text-xs font-mono font-bold uppercase tracking-wider text-black bg-gradient-to-r from-volt via-[#d7ff38] to-volt bg-[length:200%_auto] hover:bg-right shadow-[0_0_20px_rgba(196,248,42,0.3)] hover:shadow-[0_0_28px_rgba(196,248,42,0.5)] transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] flex items-center gap-1.5"
+                className="px-4 py-1.5 rounded-lg text-sm font-semibold text-slate-950 bg-cyan-400 hover:bg-cyan-300 transition-colors flex items-center gap-1.5"
               >
-                <span className="relative z-10 flex items-center gap-1.5">
-                  Join Arena
-                  <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1" />
-                </span>
-                <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full duration-700 bg-gradient-to-r from-transparent via-white/35 to-transparent transition-transform pointer-events-none" />
+                <span>Join arena</span>
+                <ArrowRight className="w-4 h-4" />
               </Link>
             </>
           )}
@@ -255,7 +253,7 @@ export function LandingNavbar() {
           <button
             onClick={() => setMobileOpen(!mobileOpen)}
             aria-label="Toggle navigation menu"
-            className="md:hidden flex items-center justify-center w-9 h-9 rounded-xl bg-white/[0.05] hover:bg-white/[0.09] border border-white/[0.1] text-editorial-muted hover:text-editorial-white transition-colors ml-1"
+            className="md:hidden flex items-center justify-center w-8 h-8 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 hover:text-white transition-colors"
           >
             {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
           </button>
@@ -266,40 +264,39 @@ export function LandingNavbar() {
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
-            initial={{ opacity: 0, y: -10, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -10, scale: 0.98 }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
-            className="md:hidden mt-2 p-4 rounded-2xl bg-[#090D16]/95 backdrop-blur-2xl border border-white/[0.12] shadow-2xl flex flex-col gap-2 font-mono text-xs uppercase"
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.15 }}
+            className="md:hidden mt-2 p-3 rounded-lg bg-[#0B0F17] border border-slate-800 shadow-xl flex flex-col gap-1 text-sm font-medium"
           >
             {isCompany ? (
               <>
                 <Link
                   href="/company/dashboard"
-                  className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-white/[0.06] text-editorial-white font-medium"
+                  className="flex items-center gap-2.5 px-3 py-2 rounded-md hover:bg-white/[0.06] text-white"
                 >
-                  <Building2 className="w-4 h-4 text-volt" />
-                  <span>Contests & Candidates</span>
+                  <Building2 className="w-4 h-4 text-cyan-400" />
+                  <span>Contests & candidates</span>
                 </Link>
                 <Link
                   href="/problems"
-                  className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-white/[0.06] text-editorial-muted hover:text-editorial-white"
+                  className="flex items-center gap-2.5 px-3 py-2 rounded-md hover:bg-white/[0.06] text-slate-300 hover:text-white"
                 >
-                  <FileCode className="w-4 h-4 text-combat-cyan" />
-                  <span>Problem Library</span>
+                  <FileCode className="w-4 h-4 text-cyan-400" />
+                  <span>Problem library</span>
                 </Link>
                 <Link
                   href="/leaderboard"
-                  className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-white/[0.06] text-editorial-muted hover:text-editorial-white"
+                  className="flex items-center gap-2.5 px-3 py-2 rounded-md hover:bg-white/[0.06] text-slate-300 hover:text-white"
                 >
                   <Trophy className="w-4 h-4 text-amber-400" />
                   <span>Leaderboard</span>
                 </Link>
                 <Link
                   href="/company/pricing"
-                  className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-volt/10 border border-volt/20 text-volt font-bold"
+                  className="flex items-center gap-2.5 px-3 py-2 rounded-md bg-cyan-500/10 text-cyan-400 font-semibold"
                 >
-                  <Sparkles className="w-4 h-4 text-volt" />
                   <span>Pricing</span>
                 </Link>
               </>
@@ -307,53 +304,55 @@ export function LandingNavbar() {
               <>
                 <Link
                   href="/problems"
-                  className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-white/[0.06] text-editorial-muted hover:text-editorial-white"
+                  className="flex items-center gap-2.5 px-3 py-2 rounded-md hover:bg-white/[0.06] text-slate-300 hover:text-white"
                 >
-                  <Code2 className="w-4 h-4 text-combat-cyan" />
-                  <span>Practice Problems</span>
+                  <Code2 className="w-4 h-4 text-cyan-400" />
+                  <span>Practice</span>
+                </Link>
+                <Link
+                  href="/study-plans"
+                  className="flex items-center gap-2.5 px-3 py-2 rounded-md hover:bg-white/[0.06] text-slate-300 hover:text-white"
+                >
+                  <Compass className="w-4 h-4 text-cyan-400" />
+                  <span>Study plans</span>
                 </Link>
                 <Link
                   href="/battle"
-                  className="flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-white/[0.06] text-editorial-muted hover:text-editorial-white"
+                  className="flex items-center gap-2.5 px-3 py-2 rounded-md hover:bg-white/[0.06] text-slate-300 hover:text-white"
                 >
-                  <div className="flex items-center gap-2.5">
-                    <Swords className="w-4 h-4 text-volt" />
-                    <span>1v1 Arena Duels</span>
-                  </div>
-                  <span className="px-1.5 py-0.5 rounded text-[9px] bg-volt/20 text-volt border border-volt/30 font-bold">
-                    PVP
-                  </span>
+                  <Swords className="w-4 h-4 text-cyan-400" />
+                  <span>Battle</span>
                 </Link>
                 <Link
-                  href="/opportunities"
-                  className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-white/[0.06] text-editorial-muted hover:text-editorial-white"
+                  href="/contests"
+                  className="flex items-center gap-2.5 px-3 py-2 rounded-md hover:bg-white/[0.06] text-slate-300 hover:text-white"
                 >
-                  <Briefcase className="w-4 h-4 text-sky-400" />
-                  <span>Opportunities & Bounties</span>
+                  <Trophy className="w-4 h-4 text-cyan-400" />
+                  <span>Contests</span>
                 </Link>
                 <Link
                   href="/company/pricing"
-                  className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-volt/10 border border-volt/20 text-volt font-semibold"
+                  className="flex items-center gap-2.5 px-3 py-2 rounded-md hover:bg-white/[0.06] text-slate-300 hover:text-white"
                 >
-                  <Building2 className="w-4 h-4 text-volt" />
-                  <span>For Employers</span>
+                  <Building2 className="w-4 h-4 text-cyan-400" />
+                  <span>For employers</span>
                 </Link>
               </>
             )}
 
             {!isLoggedIn && (
-              <div className="pt-3 mt-1 border-t border-white/[0.08] flex flex-col gap-2">
+              <div className="pt-2 mt-1 border-t border-slate-800 flex flex-col gap-1.5">
                 <Link
                   href="/login"
-                  className="w-full text-center py-2.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.08] border border-white/[0.1] text-editorial-white font-semibold"
+                  className="w-full text-center py-2 rounded-md bg-white/[0.05] hover:bg-white/[0.08] text-white"
                 >
-                  Sign In
+                  Sign in
                 </Link>
                 <Link
                   href="/register"
-                  className="w-full text-center py-2.5 rounded-xl bg-volt hover:bg-volt-hover text-black font-bold tracking-wider shadow-volt-sm"
+                  className="w-full text-center py-2 rounded-md bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-semibold"
                 >
-                  Join Arena →
+                  Join arena
                 </Link>
               </div>
             )}

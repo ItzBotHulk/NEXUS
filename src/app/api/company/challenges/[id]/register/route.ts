@@ -49,7 +49,7 @@ export async function POST(
           requiredRating,
           userRating,
           deficit,
-          message: `This challenge requires a minimum NEXUS rating of ${requiredRating}. Your current rating is ${userRating}. Win ~${estimatedBattles} more battles in the Arena to unlock!`,
+          message: `This challenge requires a minimum CodeQuest rating of ${requiredRating}. Your current rating is ${userRating}. Win ~${estimatedBattles} more battles in the Arena to unlock!`,
         },
         { status: 403 }
       );

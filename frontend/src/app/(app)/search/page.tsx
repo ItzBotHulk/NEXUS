@@ -189,7 +189,7 @@ function SearchContent() {
       {!loading && !results && (
         <div className="p-12 text-center space-y-3 bg-[#12161F] border border-[#1E2430] rounded-xl">
           <Search className="w-8 h-8 text-[#9EABC0] mx-auto opacity-50" />
-          <div className="text-sm font-bold text-white">Explore the NEXUS Arena</div>
+          <div className="text-sm font-bold text-white">Explore the CodeQuest Arena</div>
           <div className="text-xs text-[#9EABC0] max-w-sm mx-auto">
             Type at least 2 characters to discover algorithmic problems, duel competitors, or inspect active recruitment hackathons.
           </div>

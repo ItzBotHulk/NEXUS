@@ -207,18 +207,18 @@ You must write an algorithm with \`O(log n)\` runtime complexity.`,
     console.log("Problem created:", createdProblem.title);
   }
 
-  // 4. Create Demo Recruiter Company & Challenges
-  const recruiterUser = await prisma.user.upsert({
+  // 4. Create Demo Recruiter Companies & Challenges
+  const finscaleRecruiter = await prisma.user.upsert({
     where: { email: "recruiter@finscale.io" },
     update: {},
     create: {
       email: "recruiter@finscale.io",
-      username: "sarah_recruiter",
+      username: "sarah_finscale",
       passwordHash,
       role: "COMPANY",
       profile: {
         create: {
-          bio: "FinScale Talent Acquisition & Engineering Team on NEXUS.",
+          bio: "FinScale Talent Acquisition & Engineering Team on CodeQuest.",
           currentRank: "SILVER",
           rating: 1450,
         },
@@ -239,15 +239,77 @@ You must write an algorithm with \`O(log n)\` runtime complexity.`,
     include: { company: true },
   });
 
-  if (recruiterUser.company) {
-    const allProblems = await prisma.problem.findMany({ select: { id: true } });
-    const problemIds = allProblems.map((p) => p.id);
+  const novatechRecruiter = await prisma.user.upsert({
+    where: { email: "recruiter@novatech.io" },
+    update: {},
+    create: {
+      email: "recruiter@novatech.io",
+      username: "david_novatech",
+      passwordHash,
+      role: "COMPANY",
+      profile: {
+        create: {
+          bio: "NovaTech AI Engineering Team on CodeQuest.",
+          currentRank: "GOLD",
+          rating: 1680,
+        },
+      },
+      company: {
+        create: {
+          name: "NovaTech AI",
+          slug: "novatech-ai",
+          website: "https://novatech.ai",
+          industry: "Artificial Intelligence",
+          companySize: "201-500",
+          planTier: "PRO",
+          challengeCredits: 5,
+          isVerified: true,
+        },
+      },
+    },
+    include: { company: true },
+  });
 
+  const acmeRecruiter = await prisma.user.upsert({
+    where: { email: "recruiter@acmecloud.io" },
+    update: {},
+    create: {
+      email: "recruiter@acmecloud.io",
+      username: "marcus_acme",
+      passwordHash,
+      role: "COMPANY",
+      profile: {
+        create: {
+          bio: "Acme Cloud Infrastructure Platform Architecture on CodeQuest.",
+          currentRank: "DIAMOND",
+          rating: 1950,
+        },
+      },
+      company: {
+        create: {
+          name: "Acme Cloud Technologies",
+          slug: "acme-cloud",
+          website: "https://acmecloud.io",
+          industry: "Cloud Infrastructure",
+          companySize: "500+",
+          planTier: "ENTERPRISE",
+          challengeCredits: 10,
+          isVerified: true,
+        },
+      },
+    },
+    include: { company: true },
+  });
+
+  const allProblems = await prisma.problem.findMany({ select: { id: true } });
+  const problemIds = allProblems.map((p) => p.id);
+
+  if (finscaleRecruiter.company) {
     await prisma.companyChallenge.upsert({
       where: { slug: "finscale-high-frequency-systems-2026" },
       update: {},
       create: {
-        companyId: recruiterUser.company.id,
+        companyId: finscaleRecruiter.company.id,
         title: "FinScale Distributed Ledger & Core Algorithms Hackathon",
         slug: "finscale-high-frequency-systems-2026",
         description:
@@ -255,19 +317,21 @@ You must write an algorithm with \`O(log n)\` runtime complexity.`,
         jobRole: "Senior Systems Engineer (Distributed Infra)",
         salaryRange: "$165,000 - $215,000 + Equity",
         location: "Remote (Global)",
-        minRatingRequired: 1450, // Silver Gate
+        minRatingRequired: 1450,
         durationMinutes: 90,
         prizePool: "$2,500 Cash Bounty + Guaranteed Onsite Interview",
         problemIds: JSON.stringify(problemIds.slice(0, 2)),
         status: "ACTIVE",
       },
     });
+  }
 
+  if (novatechRecruiter.company) {
     await prisma.companyChallenge.upsert({
       where: { slug: "novatech-algorithms-fellowship" },
       update: {},
       create: {
-        companyId: recruiterUser.company.id,
+        companyId: novatechRecruiter.company.id,
         title: "NovaTech AI Backend Scale & Graph Optimization Challenge",
         slug: "novatech-algorithms-fellowship",
         description:
@@ -275,19 +339,21 @@ You must write an algorithm with \`O(log n)\` runtime complexity.`,
         jobRole: "Software Engineer II - Backend",
         salaryRange: "$130,000 - $160,000",
         location: "Hybrid / New York",
-        minRatingRequired: 1200, // Open Gate (Bronze+)
+        minRatingRequired: 1200,
         durationMinutes: 60,
         prizePool: "Fast-Track Interview Pass + $500 Welcome Gift",
         problemIds: JSON.stringify(problemIds.slice(0, 1)),
         status: "ACTIVE",
       },
     });
+  }
 
+  if (acmeRecruiter.company) {
     await prisma.companyChallenge.upsert({
       where: { slug: "acme-cloud-elite-diamond-track" },
       update: {},
       create: {
-        companyId: recruiterUser.company.id,
+        companyId: acmeRecruiter.company.id,
         title: "Acme Cloud Infrastructure Elite Diamond Track",
         slug: "acme-cloud-elite-diamond-track",
         description:
@@ -295,13 +361,14 @@ You must write an algorithm with \`O(log n)\` runtime complexity.`,
         jobRole: "Staff Infrastructure Architect",
         salaryRange: "$210,000 - $280,000",
         location: "Remote (US / EU)",
-        minRatingRequired: 1650, // Gold Gate
+        minRatingRequired: 1650,
         durationMinutes: 120,
         prizePool: "$5,000 Signing Grant + Direct Offer Round",
         problemIds: JSON.stringify(problemIds),
         status: "ACTIVE",
       },
     });
+  }
     const finscaleChallenge = await prisma.companyChallenge.findUnique({
       where: { slug: "finscale-high-frequency-systems-2026" },
     });

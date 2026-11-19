@@ -1,7 +1,7 @@
 /**
- * NEXUS Synthetic Web Audio API Sound System
+ * CodeQuest Synthetic Web Audio API Sound System
  * Zero-asset, zero-latency procedural audio cues.
- * Controlled by localStorage ("nexus_sound_muted").
+ * Controlled by localStorage ("codequest_sound_muted").
  */
 
 let audioCtx: AudioContext | null = null;
@@ -23,13 +23,16 @@ function getAudioContext(): AudioContext | null {
 
 export function isSoundMuted(): boolean {
   if (typeof window === "undefined") return false;
-  return localStorage.getItem("nexus_sound_muted") === "true";
+  return (
+    localStorage.getItem("codequest_sound_muted") === "true" ||
+    localStorage.getItem("nexus_sound_muted") === "true"
+  );
 }
 
 export function setSoundMuted(muted: boolean): void {
   if (typeof window === "undefined") return;
-  localStorage.setItem("nexus_sound_muted", muted ? "true" : "false");
-  window.dispatchEvent(new CustomEvent("nexus-sound-mute-change", { detail: { muted } }));
+  localStorage.setItem("codequest_sound_muted", muted ? "true" : "false");
+  window.dispatchEvent(new CustomEvent("codequest-sound-mute-change", { detail: { muted } }));
 }
 
 export function toggleSoundMuted(): boolean {

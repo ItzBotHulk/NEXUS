@@ -447,7 +447,7 @@ export default function FriendsPage() {
               <UserPlus className="w-5 h-5 text-nexus-cyan" /> Add Friend by Username
             </h3>
             <p className="text-xs text-slate-400 mt-1">
-              Enter the exact NEXUS username of your peer to send a mutual friend connection request.
+              Enter the exact CodeQuest username of your peer to send a mutual friend connection request.
             </p>
           </div>
 

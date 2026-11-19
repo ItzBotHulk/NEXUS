@@ -1,4 +1,4 @@
-// Mock Data Adapter for NEXUS Persistent Shell
+// Mock Data Adapter for CodeQuest Persistent Shell
 // Provides fallback state for communities, channels, voice channels, and presence
 
 export type PresenceStatus = "online" | "idle" | "battle" | "voice" | "offline";
@@ -36,10 +36,10 @@ export interface ShellCommunity {
 
 export const MOCK_COMMUNITIES: ShellCommunity[] = [
   {
-    id: "guild-nexus",
-    name: "NEXUS Official",
-    slug: "nexus-official",
-    iconText: "NX",
+    id: "guild-codequest",
+    name: "CodeQuest Official",
+    slug: "codequest-official",
+    iconText: "CQ",
     accentColor: "#00C8E5",
     channels: [
       { id: "c-gen", name: "general", type: "text", unreadCount: 0 },

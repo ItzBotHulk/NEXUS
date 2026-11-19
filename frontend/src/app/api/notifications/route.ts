@@ -24,7 +24,7 @@ export async function GET() {
         ? [
             {
               userId: session.user.id,
-              title: "Welcome to NEXUS Enterprise",
+              title: "Welcome to CodeQuest Enterprise",
               message: "Your recruiter workspace is ready. You have 1 complimentary challenge hosting credit!",
               type: "SUCCESS",
               link: "/company/challenges/create",
@@ -40,7 +40,7 @@ export async function GET() {
         : [
             {
               userId: session.user.id,
-              title: "Welcome to NEXUS Arena!",
+              title: "Welcome to CodeQuest Arena!",
               message: "Sharpen your algorithmic skills in practice mode or challenge peers in 1v1 duels.",
               type: "SUCCESS",
               link: "/problems",

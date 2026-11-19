@@ -46,7 +46,7 @@ export async function GET() {
       const newProfile = await prisma.profile.create({
         data: {
           userId: user.id,
-          bio: "Competitive Coder on NEXUS.",
+          bio: "Competitive Coder on CodeQuest.",
           country: "Global",
           languages: "JavaScript,Python,C++",
           currentRank: "BRONZE",

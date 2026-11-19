@@ -96,8 +96,8 @@ export async function POST(req: Request) {
           create: {
             bio:
               role === "COMPANY"
-                ? `${companyName} Hiring & Engineering Team on NEXUS.`
-                : "Competitive Coder on NEXUS.",
+                ? `${companyName} Hiring & Engineering Team on CodeQuest.`
+                : "Competitive Coder on CodeQuest.",
             currentRank: "BRONZE",
             rating: 1200,
           },

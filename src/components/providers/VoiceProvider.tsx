@@ -68,7 +68,7 @@ export function VoiceProvider({ children }: { children: React.ReactNode }) {
     setError(null);
   }, [channelName]);
 
-  const joinVoiceChannel = async (channel: string, guild: string = "NEXUS Official", communitySlug?: string) => {
+  const joinVoiceChannel = async (channel: string, guild: string = "CodeQuest Official", communitySlug?: string) => {
     setIsConnecting(true);
     setError(null);
     setPermissionDenied(false);

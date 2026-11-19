@@ -112,7 +112,7 @@ export default function ForgotPasswordPage() {
       </div>
 
       <div className="py-6 text-center text-[11px] text-[#9EABC0]/60 font-mono">
-        © 2026 NEXUS Platforms. Real-time competitive duels & verified hiring.
+        © 2026 CodeQuest Platforms. Real-time competitive duels & verified hiring.
       </div>
     </div>
   );

@@ -59,7 +59,7 @@ export function AchievementToast() {
           </div>
           <div className="text-sm font-extrabold text-white truncate mt-0.5">{ach.name}</div>
           <div className="text-xs text-slate-300 mt-0.5 leading-snug">{ach.description}</div>
-          <div className="mt-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-nexus-purple/20 border border-nexus-purple/40 text-[10px] font-mono font-bold text-nexus-purpleGlow">
+          <div className="mt-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-cyan-950/60 border border-cyan-800/40 text-[10px] font-mono font-bold text-cyan-400">
             +{ach.xpReward} XP Reward
           </div>
         </div>

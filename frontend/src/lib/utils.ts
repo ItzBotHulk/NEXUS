@@ -20,6 +20,7 @@ export function getDifficultyColor(difficulty: string): { text: string; bg: stri
 
 export function getRankBadgeColor(rank: string): { badge: string; border: string } {
   switch (rank) {
+    case "CODEQUEST_ELITE":
     case "NEXUS_ELITE":
       return { badge: "from-amber-400 via-rose-500 to-purple-600 text-white", border: "border-amber-400/50" };
     case "GRANDMASTER":

@@ -159,7 +159,7 @@ export default function UserProfilePage() {
                 </span>
               </div>
               <p className="text-xs text-slate-300 max-w-md">
-                {p?.bio || "Competitive Coder on NEXUS. Mastering data structures and algorithms."}
+                {p?.bio || "Competitive Coder on CodeQuest. Mastering data structures and algorithms."}
               </p>
               <div className="flex items-center gap-4 text-xs text-slate-400 pt-1 font-mono">
                 <span className="flex items-center gap-1">

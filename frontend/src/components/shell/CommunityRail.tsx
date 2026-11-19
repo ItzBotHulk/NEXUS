@@ -26,7 +26,7 @@ export function CommunityRail({
       aria-label="Community navigation"
       className="w-[72px] h-full bg-[#0E1117] border-r border-[#1E2430] flex flex-col items-center py-3 gap-2 z-40 select-none shrink-0"
     >
-      {/* 1. NEXUS Home / Hub Button */}
+      {/* 1. CodeQuest Home / Hub Button */}
       <div
         className="relative group flex items-center justify-center w-full"
         onMouseEnter={() => setHoveredGuild("home")}
@@ -45,7 +45,7 @@ export function CommunityRail({
 
         <button
           onClick={() => onSelectCommunity(null)}
-          title="NEXUS Global Arena"
+          title="CodeQuest Global Arena"
           className={`w-12 h-12 flex items-center justify-center transition-all duration-200 relative ${
             activeCommunityId === null
               ? "bg-[#00C8E5] text-[#0A0D12] rounded-2xl"
@@ -58,7 +58,7 @@ export function CommunityRail({
         {/* Hover Tooltip */}
         {hoveredGuild === "home" && (
           <div className="absolute left-[80px] px-3 py-1.5 bg-[#1F2533] text-white text-xs font-semibold rounded-md shadow-xl border border-[#2B3547] whitespace-nowrap z-50 pointer-events-none animate-in fade-in zoom-in-95 duration-150">
-            NEXUS Global Arena
+            CodeQuest Global Arena
           </div>
         )}
       </div>

@@ -165,7 +165,7 @@ export default function OnboardingPage() {
           <div className="w-8 h-8 rounded-lg bg-cyan-400/10 border border-cyan-400/30 flex items-center justify-center text-cyan-400 font-mono font-bold text-sm">
             N
           </div>
-          <span className="font-bold tracking-tight text-white">NEXUS Onboarding</span>
+          <span className="font-bold tracking-tight text-white">CodeQuest Onboarding</span>
         </div>
         <button
           onClick={handleSkip}
@@ -277,7 +277,7 @@ export default function OnboardingPage() {
                   Rating Calibrated
                 </span>
                 <h1 className="text-2xl md:text-3xl font-extrabold text-white">
-                  Welcome to NEXUS, Developer.
+                  Welcome to CodeQuest, Developer.
                 </h1>
                 <p className="text-xs md:text-sm text-slate-400 max-w-md mx-auto">
                   You scored {resultData?.score} of {QUESTIONS.length} on the diagnostic. Your competitive profile and starting tier have been established.
@@ -375,7 +375,7 @@ export default function OnboardingPage() {
                   onClick={() => router.push("/dashboard")}
                   className="w-full flex items-center justify-center gap-2 px-6 py-3 text-sm font-bold rounded-xl bg-cyan-400 text-[#0A0D12] hover:bg-cyan-300 transition-colors shadow-lg"
                 >
-                  <span>Enter NEXUS Arena</span>
+                  <span>Enter CodeQuest Arena</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>

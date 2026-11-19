@@ -305,7 +305,7 @@ export default function ContestArenaPage() {
                   <div>
                     <div className="text-xs font-bold text-white">1. Strict Anti-Cheat & Plagiarism Monitoring</div>
                     <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
-                      NEXUS Sentinel monitors tab switching, external window pastes, and automated code generation. Any detected anomalous activity results in immediate disqualification.
+                      CodeQuest Sentinel monitors tab switching, external window pastes, and automated code generation. Any detected anomalous activity results in immediate disqualification.
                     </p>
                   </div>
                 </div>

@@ -101,7 +101,7 @@ export default function PublicProfilePage({
         const res = await fetch(`/api/user/${encodeURIComponent(username)}`);
         if (!res.ok) {
           if (res.status === 404) {
-            setError(`User @${username} was not found on NEXUS.`);
+            setError(`User @${username} was not found on CodeQuest.`);
           } else {
             setError("Failed to load developer profile.");
           }
@@ -110,7 +110,7 @@ export default function PublicProfilePage({
         const json = await res.json();
         setData(json);
       } catch (e: any) {
-        setError(e?.message || "Failed to connect to NEXUS API.");
+        setError(e?.message || "Failed to connect to CodeQuest API.");
       } finally {
         setLoading(false);
       }
@@ -139,7 +139,7 @@ export default function PublicProfilePage({
         </linearGradient>
       </defs>
       <rect width="600" height="340" rx="20" fill="url(#bg)" stroke="#1E2430" stroke-width="2"/>
-      <text x="40" y="55" fill="#00C8E5" font-family="monospace" font-size="16" font-weight="bold">NEXUS VERIFIED RESUME CARD</text>
+      <text x="40" y="55" fill="#00C8E5" font-family="monospace" font-size="16" font-weight="bold">CODEQUEST VERIFIED RESUME CARD</text>
       <circle cx="70" cy="120" r="30" fill="#181C26" stroke="#00C8E5" stroke-width="2"/>
       <text x="70" y="128" fill="#00C8E5" font-family="sans-serif" font-size="24" font-weight="bold" text-anchor="middle">${user.username.charAt(0).toUpperCase()}</text>
       <text x="120" y="115" fill="#FFFFFF" font-family="sans-serif" font-size="22" font-weight="bold">${user.username}</text>
@@ -190,7 +190,7 @@ export default function PublicProfilePage({
               href="/"
               className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg bg-cyan-400 text-[#0A0D12] hover:bg-cyan-300 transition-colors"
             >
-              Return to NEXUS Arena
+              Return to CodeQuest Arena
             </Link>
           </div>
         </div>
@@ -240,7 +240,7 @@ export default function PublicProfilePage({
               N
             </div>
             <span className="font-bold tracking-tight text-white group-hover:text-cyan-400 transition-colors">
-              NEXUS
+              CodeQuest
             </span>
           </Link>
           <div className="hidden sm:flex items-center gap-4 text-xs font-medium text-slate-400">

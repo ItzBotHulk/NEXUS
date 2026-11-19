@@ -286,7 +286,7 @@ export default function SettingsPage() {
                 maxLength={300}
                 value={bio}
                 onChange={(e) => setBio(e.target.value)}
-                placeholder="Competitive coder solving algorithms on NEXUS..."
+                placeholder="Competitive coder solving algorithms on CodeQuest..."
                 className="w-full px-3 py-2 rounded-lg bg-[#0A0D12] border border-[#232B3B] text-xs text-white placeholder-[#9EABC0]/50 focus:outline-none focus:border-[#00C8E5]"
               />
               <div className="text-[10px] text-[#9EABC0] text-right mt-1 font-mono">

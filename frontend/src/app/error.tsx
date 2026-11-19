@@ -12,7 +12,7 @@ export default function GlobalError({
   reset: () => void;
 }) {
   useEffect(() => {
-    console.error("NEXUS Application Error:", error);
+    console.error("CodeQuest Application Error:", error);
   }, [error]);
 
   return (

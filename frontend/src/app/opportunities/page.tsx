@@ -178,7 +178,7 @@ export default function OpportunitiesPage() {
             {/* Candidate Rating & Scout Status Card */}
             <div className="p-5 rounded-2xl bg-[#0C0F17] border border-surface-border shrink-0 min-w-[280px]">
               <div className="flex items-center justify-between mb-3 pb-3 border-b border-surface-border">
-                <div className="text-xs text-slate-400">Your NEXUS Rating</div>
+                <div className="text-xs text-slate-400">Your rating</div>
                 <div className="font-mono text-base font-bold text-nexus-blue">
                   {userRating} Elo
                 </div>

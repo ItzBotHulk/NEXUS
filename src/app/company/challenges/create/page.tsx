@@ -296,7 +296,7 @@ export default function CreateChallengePage() {
               </div>
               <p className="text-xs text-slate-400 mb-4">
                 Only engineers who have proven their algorithmic skill above this threshold in
-                NEXUS arena battles can register. Prevents spam and saves 40+ recruiting hours.
+                CodeQuest arena battles can register. Prevents spam and saves 40+ recruiting hours.
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">

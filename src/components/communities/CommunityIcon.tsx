@@ -79,7 +79,7 @@ export function CommunityIcon({
   }
 
   // Fallback: 2-letter uppercase initials on a colored tile
-  const words = (name || "Nexus").trim().split(/\s+/);
+  const words = (name || "CodeQuest").trim().split(/\s+/);
   const initials =
     words.length >= 2
       ? (words[0][0] + words[1][0]).toUpperCase()

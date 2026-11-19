@@ -340,7 +340,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               {!isCompany && (
                 <>
                   <span className="font-bold text-[#EEF1F5] truncate max-w-[140px] sm:max-w-none flex items-center gap-1.5">
-                    {activeCommunity?.name || "NEXUS"}
+                    {activeCommunity?.name || "CodeQuest"}
                   </span>
                   <span className="text-[#2B3547]">/</span>
                   <span className="text-[#9EABC0] flex items-center gap-1 font-mono font-medium">

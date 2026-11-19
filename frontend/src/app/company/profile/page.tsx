@@ -241,7 +241,7 @@ export default function CompanyProfilePage() {
 
                   <p className="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
                     {company?.description ||
-                      "Enterprise hiring organization hosting competitive engineering sprints and algorithmic tracks on NEXUS. Scouting top quartile developers for principal and backend roles."}
+                      "Enterprise hiring organization hosting competitive engineering sprints and algorithmic tracks on CodeQuest. Scouting top quartile developers for principal and backend roles."}
                   </p>
 
                   <div className="flex flex-wrap items-center gap-4 text-xs text-slate-400 pt-1 font-mono">
