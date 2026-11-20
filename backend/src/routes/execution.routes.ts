@@ -23,6 +23,7 @@ const submitSchema = z.object({
   code: z.string().min(1, "Code cannot be empty"),
   language: z.string().min(1, "Language is required"),
   userId: z.string().optional(),
+  contestId: z.string().optional(),
 });
 
 // POST /api/execution/run
@@ -65,7 +66,16 @@ router.post("/submit", async (req: Request, res: Response) => {
       return res.status(400).json({ error: result.error.errors[0]?.message || "Invalid payload" });
     }
 
-    const { problemId, slug, code, language } = result.data;
+    const { problemId, slug, code, language, contestId } = result.data;
+
+    if (contestId) {
+      const challenge = await prisma.companyChallenge.findUnique({
+        where: { id: contestId },
+      });
+      if (challenge && (challenge.status === "COMPLETED" || (challenge.endTime && new Date(challenge.endTime) < new Date()))) {
+        return res.status(400).json({ error: "This contest has ended" });
+      }
+    }
 
     const problem = await prisma.problem.findFirst({
       where: {

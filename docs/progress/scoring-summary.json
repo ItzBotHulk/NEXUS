@@ -1,0 +1,63 @@
+{
+  "overallPercentage": 80.7,
+  "remainingPercentage": 19.3,
+  "totalLowHours": 86,
+  "totalHighHours": 172,
+  "areaSummary": [
+    {
+      "area": "Foundation",
+      "featureCount": 6,
+      "percentage": 82.1,
+      "lowHours": 10,
+      "highHours": 20
+    },
+    {
+      "area": "Practice & Execution",
+      "featureCount": 4,
+      "percentage": 100,
+      "lowHours": 0,
+      "highHours": 0
+    },
+    {
+      "area": "Study Plans",
+      "featureCount": 5,
+      "percentage": 90,
+      "lowHours": 8,
+      "highHours": 16
+    },
+    {
+      "area": "Compete & Social",
+      "featureCount": 4,
+      "percentage": 50,
+      "lowHours": 36,
+      "highHours": 72
+    },
+    {
+      "area": "Contests & Hiring",
+      "featureCount": 3,
+      "percentage": 100,
+      "lowHours": 0,
+      "highHours": 0
+    },
+    {
+      "area": "Profile & Settings",
+      "featureCount": 3,
+      "percentage": 83.3,
+      "lowHours": 6,
+      "highHours": 12
+    },
+    {
+      "area": "Quality & Delivery",
+      "featureCount": 5,
+      "percentage": 62.5,
+      "lowHours": 26,
+      "highHours": 52
+    }
+  ],
+  "featureCount": 30,
+  "doneCount": 19,
+  "partialCount": 11,
+  "mockCount": 0,
+  "brokenCount": 0,
+  "missingCount": 0
+}

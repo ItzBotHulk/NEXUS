@@ -5,7 +5,7 @@ import { prisma } from "../lib/prisma.js";
 import { ensureDefaultCommunities } from "../lib/communitySeed.js";
 
 const router = Router();
-const JWT_SECRET = process.env.JWT_SECRET || "nexus-super-secret-key-change-in-prod";
+const JWT_SECRET = process.env.JWT_SECRET || "nexus_super_secret_jwt_key_32bytes_min_length_12345";
 
 // Profanity list for basic censorship
 const PROFANITY_WORDS = ["badword1", "badword2", "spamlink", "scam"];
@@ -223,7 +223,19 @@ router.post("/:slug/join", async (req: Request, res: Response) => {
     const user = await getAuthUser(req);
     if (!user) return res.status(401).json({ error: "Unauthorized" });
 
-    const community = await prisma.community.findUnique({ where: { slug } });
+    const cleanSlug = slug.toLowerCase().trim().replace(/^#/, "");
+    const community = await prisma.community.findFirst({
+      where: {
+        OR: [
+          { slug: cleanSlug },
+          { id: cleanSlug },
+          ...(cleanSlug === "codequest-official" || cleanSlug === "codequest" ? [{ slug: "nexus-official" }] : []),
+          ...(cleanSlug === "nexus-official" ? [{ slug: "codequest-official" }] : []),
+        ],
+      },
+      include: { channels: true },
+    });
+
     if (!community) return res.status(404).json({ error: "Community not found" });
 
     const existingMember = await prisma.communityMember.findUnique({
@@ -235,8 +247,16 @@ router.post("/:slug/join", async (req: Request, res: Response) => {
       },
     });
 
+    const firstChannel = community.channels.find((ch) => ch.type === "TEXT") || community.channels[0];
+
     if (existingMember) {
-      return res.json({ message: "Already a member", role: existingMember.role });
+      return res.json({
+        message: "Already a member",
+        role: existingMember.role,
+        communityId: community.id,
+        slug: community.slug,
+        channelId: firstChannel?.id || "general",
+      });
     }
 
     const member = await prisma.communityMember.create({
@@ -247,7 +267,12 @@ router.post("/:slug/join", async (req: Request, res: Response) => {
       },
     });
 
-    return res.status(201).json(member);
+    return res.status(201).json({
+      ...member,
+      communityId: community.id,
+      slug: community.slug,
+      channelId: firstChannel?.id || "general",
+    });
   } catch (error) {
     console.error("Error joining community:", error);
     return res.status(500).json({ error: "Failed to join community" });

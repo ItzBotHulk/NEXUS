@@ -85,18 +85,18 @@ export default function CommunitiesBrowsePage() {
       const res = await fetch(`/api/communities/${slug}/join`, {
         method: "POST",
       });
+      const data = await res.json().catch(() => null);
       if (res.ok) {
         await fetchCommunities();
-        const found = communities.find((c) => c.slug === slug);
-        const firstText = found?.channels?.find((ch: any) => ch.type === "TEXT") || found?.channels?.[0];
-        const channelId = firstText?.id || "general";
-        router.push(`/communities/${slug}/${channelId}`);
+        const targetSlug = data?.slug || slug;
+        const targetChannelId = data?.channelId || "general";
+        router.push(`/communities/${targetSlug}/${targetChannelId}`);
       } else {
-        const data = await res.json();
-        alert(data.error || "Failed to join community");
+        alert(data?.error || "Failed to join community");
       }
     } catch (err) {
       console.error("Failed to join:", err);
+      alert("Failed to join community. Please check your network connection.");
     } finally {
       setJoinLoading(false);
     }
@@ -150,24 +150,23 @@ export default function CommunitiesBrowsePage() {
       setJoinLoading(true);
       setJoinError(null);
 
-      const targetSlug = joinCode.trim().toLowerCase().replace(/^#/, "");
-      const res = await fetch(`/api/communities/${targetSlug}/join`, {
+      const targetInput = joinCode.trim().toLowerCase().replace(/^#/, "");
+      const res = await fetch(`/api/communities/${targetInput}/join`, {
         method: "POST",
       });
+      const data = await res.json().catch(() => null);
 
       if (!res.ok) {
-        const data = await res.json();
-        throw new Error(data.error || "Community not found or invite expired");
+        throw new Error(data?.error || "Community not found or invite expired");
       }
 
       setShowJoinModal(false);
       setJoinCode("");
       await fetchCommunities();
 
-      const target = communities.find((c) => c.slug === targetSlug);
-      const firstText = target?.channels?.find((ch: any) => ch.type === "TEXT") || target?.channels?.[0];
-      const channelId = firstText?.id || "general";
-      router.push(`/communities/${targetSlug}/${channelId}`);
+      const targetSlug = data?.slug || targetInput;
+      const targetChannelId = data?.channelId || "general";
+      router.push(`/communities/${targetSlug}/${targetChannelId}`);
     } catch (err: any) {
       setJoinError(err.message || "Failed to join community");
     } finally {

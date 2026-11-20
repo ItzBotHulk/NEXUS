@@ -27,6 +27,8 @@ import {
   MOCK_COMMUNITIES,
   MOCK_MEMBERS,
   ShellCommunity,
+  ShellUser,
+  PresenceStatus,
 } from "@/lib/shellMockData";
 import { CommunityRail } from "./CommunityRail";
 import { ChannelSidebar } from "./ChannelSidebar";
@@ -70,6 +72,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [communities, setCommunities] = useState<ShellCommunity[]>(MOCK_COMMUNITIES);
   const [activeCommunityId, setActiveCommunityId] = useState<string | null>("guild-nexus");
   const [activeChannelId, setActiveChannelId] = useState<string>("general-algorithms");
+  const [members, setMembers] = useState<ShellUser[]>(MOCK_MEMBERS);
 
   // Chat drawer state (closed by default in studio mode per spec)
   const [isChatDrawerOpen, setIsChatDrawerOpen] = useState(false);
@@ -124,6 +127,27 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               );
             }
           }
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  // Fetch real leaderboard users for member roster
+  useEffect(() => {
+    fetch("/api/leaderboard")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (Array.isArray(data) && data.length > 0) {
+          const mappedUsers: ShellUser[] = data.map((u: any, idx: number) => ({
+            id: `u_${idx}_${u.name}`,
+            username: u.name,
+            role: "USER" as const,
+            status: (idx === 0 ? "battle" : idx < 3 ? "online" : idx < 5 ? "idle" : "offline") as PresenceStatus,
+            activity: idx === 0 ? "Solving Two Sum" : idx === 1 ? "In 1v1 Battle" : "In Practice",
+            rating: u.rating,
+            rankTitle: u.rankTitle,
+          }));
+          setMembers(mappedUsers);
         }
       })
       .catch(() => {});
@@ -547,7 +571,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* 5. Right Member Roster (Social Mode only, Hidden in Studio Mode) */}
       {!isWorkspace && !isCompany && (
-        <MemberRoster members={MOCK_MEMBERS} />
+        <MemberRoster members={members} />
       )}
 
       {/* 6. Floating Voice Capsule (Appears when sidebar is collapsed or on mobile) */}

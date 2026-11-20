@@ -63,17 +63,17 @@ export function LandingFooter() {
             </div>
             <ul className="space-y-2.5">
               <li>
-                <Link href="/battle" className="hover:text-volt transition-colors flex items-center gap-1">
+                <Link href="/login?callbackUrl=/battle" className="hover:text-volt transition-colors flex items-center gap-1">
                   1v1 Duels <ArrowUpRight className="w-3 h-3 text-editorial-dim" />
                 </Link>
               </li>
               <li>
-                <Link href="/problems" className="hover:text-volt transition-colors flex items-center gap-1">
+                <Link href="/login?callbackUrl=/problems" className="hover:text-volt transition-colors flex items-center gap-1">
                   Problem Library <ArrowUpRight className="w-3 h-3 text-editorial-dim" />
                 </Link>
               </li>
               <li>
-                <Link href="/leaderboard" className="hover:text-volt transition-colors flex items-center gap-1">
+                <Link href="/login?callbackUrl=/leaderboard" className="hover:text-volt transition-colors flex items-center gap-1">
                   Global Leaderboard <ArrowUpRight className="w-3 h-3 text-editorial-dim" />
                 </Link>
               </li>

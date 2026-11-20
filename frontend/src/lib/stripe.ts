@@ -15,19 +15,19 @@ export interface CheckoutOptions {
 export const TIER_CONFIG = {
   SPRINT: {
     name: "CodeQuest Single Sprint Challenge",
-    priceInCents: 14900,
+    priceInCents: 1199900,
     credits: 1,
     tier: "SPRINT",
   },
   PRO: {
     name: "CodeQuest Pro Hiring Hackathon",
-    priceInCents: 49900,
+    priceInCents: 3999900,
     credits: 5,
     tier: "PRO",
   },
   ENTERPRISE: {
     name: "CodeQuest Enterprise Talent Arena",
-    priceInCents: 129900,
+    priceInCents: 9999900,
     credits: 15,
     tier: "ENTERPRISE",
   },
@@ -46,7 +46,7 @@ export async function createCheckoutSession(options: CheckoutOptions): Promise<{
     params.append("success_url", `${successUrl}?session_id={CHECKOUT_SESSION_ID}&tier=${tier}`);
     params.append("cancel_url", cancelUrl);
 
-    params.append("line_items[0][price_data][currency]", "usd");
+    params.append("line_items[0][price_data][currency]", "inr");
     params.append("line_items[0][price_data][unit_amount]", String(config.priceInCents));
     params.append("line_items[0][price_data][product_data][name]", config.name);
     params.append("line_items[0][price_data][product_data][description]", `Adds +${config.credits} Challenge Credits to your company balance.`);

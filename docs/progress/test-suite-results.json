@@ -1,0 +1,107 @@
+{
+  "totalPassed": 202,
+  "totalFailed": 0,
+  "scriptCount": 9,
+  "scriptsPassed": 4,
+  "results": [
+    {
+      "name": "Branding CI Check",
+      "script": "scripts/check-branding.js",
+      "passed": true,
+      "exitCode": 0,
+      "durationMs": 237,
+      "assertionsPassed": 0,
+      "assertionsFailed": 0,
+      "stdoutPreview": "🔍 Running CodeQuest Branding & Nomenclature Audit...\n✅ Branding check passed: Zero user-facing \"NEXUS\" occurrences found in frontend code.\n\n",
+      "stderrPreview": ""
+    },
+    {
+      "name": "Login-First & Security Gate",
+      "script": "scripts/test-login-first.js",
+      "passed": false,
+      "exitCode": 1,
+      "durationMs": 8236,
+      "assertionsPassed": 56,
+      "assertionsFailed": 0,
+      "stdoutPreview": "cludes \"no-store\" on authenticated response (got \"no-store, must-revalidate\")\n  ✓ PASS: Cache-Control header includes revalidation directive (got \"no-store, must-revalidate\")\n  ✓ PASS: Pragma header equals \"no-cache\"\n  ✓ PASS: Expires header equals \"0\"\n\n=======================================================\n📊 RESULTS: 56 PASSED, 11 FAILED\n=======================================================\n\n",
+      "stderrPreview": "anding page renders \"For companies\" section\n  ✗ FAIL: Landing page renders FAQ section\n  ✗ FAIL: Landing page contains 0 links to protected app routes (found: /problems, /battle, /problems, /battle, /problems, /leaderboard)\n  ✗ FAIL: Recruiter CTA properly routes to /register?role=company\n  ✗ FAIL: Socket.io unexpectedly allowed unauthenticated connection\n  ✗ FAIL: Backend /api/health returns 200\n"
+    },
+    {
+      "name": "Auth & Session Integration",
+      "script": "scripts/test-auth-integration.js",
+      "passed": false,
+      "exitCode": 1,
+      "durationMs": 775,
+      "assertionsPassed": 0,
+      "assertionsFailed": 0,
+      "stdoutPreview": "mpany role is COMPANY\n  [PASS] Company user persisted in database\n  [PASS] Company record linked to user\n  [PASS] Company name matches: \"ScaleUp Systems 0329\"\n  [PASS] Newly registered company can immediately log in\n  [PASS] Login returns linked company profile\n\n==================================================\nTEST SUMMARY: 21 PASSED | 5 FAILED\n==================================================\n",
+      "stderrPreview": "  [FAIL] Database reports connected\n  [FAIL] Role is USER\n  [FAIL] Starting rating is calibrated to Bronze 1000 (1200)\n  [FAIL] User automatically enrolled in 'nexus-official' community\n  [FAIL] Granted 3 free challenge creation credits (1)\n"
+    },
+    {
+      "name": "Foundation V2 Navigation & Shell",
+      "script": "scripts/test-phase1-foundation-v2.js",
+      "passed": false,
+      "exitCode": 1,
+      "durationMs": 27171,
+      "assertionsPassed": 32,
+      "assertionsFailed": 0,
+      "stdoutPreview": "inW\": 390,\n  \"overflowing\": []\n}\n  ✓ PASS: Mobile top bar renders with hamburger toggle\n  ✓ PASS: Mobile bottom bar visible with quick action items\n  ✓ PASS: Zero horizontal overflow at 390px\n  📸 Screenshot saved: phase1_developer_dashboard_mobile_390.png\n\n=======================================================\nRESULTS: 32 passed, 1 failed\n=======================================================\n\n",
+      "stderrPreview": "  ✗ FAIL: Discord workspace active with CommunitySwitcher\n"
+    },
+    {
+      "name": "Practice Core & Execution Runner",
+      "script": "scripts/test-phase2-practice-core.js",
+      "passed": true,
+      "exitCode": 0,
+      "durationMs": 38992,
+      "assertionsPassed": 49,
+      "assertionsFailed": 0,
+      "stdoutPreview": ") ---\n  ✓ PASS: Mobile problem studio renders top header bar\n  ✓ PASS: Zero horizontal overflow on studio at 390px (scrollWidth: 390px)\n  ✓ PASS: Problem studio statement renders cleanly on mobile\n  📸 Screenshot saved: phase2_problem_studio_mobile_390.png\n\n=======================================================\nRESULTS: 49 passed, 0 failed\n=======================================================\n\n",
+      "stderrPreview": ""
+    },
+    {
+      "name": "Study Plans Phase 2 Admin Studio",
+      "script": "scripts/test-phase2-study-plans-admin.js",
+      "passed": true,
+      "exitCode": 0,
+      "durationMs": 7893,
+      "assertionsPassed": 26,
+      "assertionsFailed": 0,
+      "stdoutPreview": "ovides JSON Import & Dry-Run Inspector tab\n  📸 Screenshot saved: phase2_admin_study_plans_1440.png\n  Verifying mobile layout at 390px...\n  ✓ PASS: Admin UI has zero horizontal overflow at 390px\n  📸 Screenshot saved: phase2_admin_study_plans_mobile_390.png\n\n=======================================================\nRESULTS: 26 passed, 0 failed\n=======================================================\n",
+      "stderrPreview": ""
+    },
+    {
+      "name": "Study Plans Phase 3 Student & Learn",
+      "script": "scripts/test-phase3-study-plans-student.js",
+      "passed": true,
+      "exitCode": 0,
+      "durationMs": 21087,
+      "assertionsPassed": 39,
+      "assertionsFailed": 0,
+      "stdoutPreview": "Previous/Next navigation controls\n  ✓ PASS: Private notes drawer available and functional\n  📸 Screenshot saved: phase3_study_plans_learn_1440.png\nVerifying learning studio on Mobile (390px)...\n  📸 Screenshot saved: phase3_study_plans_learn_mobile_390.png\n\n=======================================================\nRESULTS: 39 passed, 0 failed\n=======================================================\n\n",
+      "stderrPreview": ""
+    },
+    {
+      "name": "Chat & Voice Integration",
+      "script": "scripts/test-chat-voice-integration.js",
+      "passed": false,
+      "exitCode": null,
+      "durationMs": 45016,
+      "assertionsPassed": 0,
+      "assertionsFailed": 0,
+      "stdoutPreview": "PASS] Returns correct roomName\n  [PASS] User B gets 200 OK (auto-enrolled if needed)\n  [PASS] Returns User B identity in LiveKit token\n\n--- TEST 4: Socket.io Handshake Authentication ---\n  [PASS] Invalid token rejected: Socket authentication failed\n  [PASS] Client A (Alex) connected to Socket.io\n  [PASS] Client B (Recruiter) connected to Socket.io\n\n--- TEST 5: Channel Join Flow & Confirmation ---\n",
+      "stderrPreview": "  [FAIL] Database reports connected\n  [FAIL] Unauthenticated /api/voice/token request rejected with 401\n"
+    },
+    {
+      "name": "Battles & Contests Integration",
+      "script": "scripts/test-battles-contests-integration.js",
+      "passed": false,
+      "exitCode": 1,
+      "durationMs": 1241,
+      "assertionsPassed": 0,
+      "assertionsFailed": 0,
+      "stdoutPreview": "oth users\n  [PASS] Problem found for battle: \"Two Sum Lookup Invariant\" with 10 test cases\n\n--- TEST 3: Sockets Authentication Handshake ---\n  [PASS] Socket A connected (ID: OtJTwZMxGd4_xYVPAAAj)\n  [PASS] Socket B connected (ID: wEH24TTjrpFDhVjVAAAk)\n\n--- TEST 4: Ranked 1v1 Matchmaking ---\n  [PASS] Player A received 'battle:queue:waiting' event\n  [PASS] Both players placed in same room: undefined\n",
+      "stderrPreview": "  [FAIL] Database is connected\n  [FAIL] Player A received 'battle:matched' event\n  [FAIL] Player B received 'battle:matched' event\n  [FAIL] Battle ID created: undefined, Problem: undefined\nFatal test error: TypeError: Cannot read properties of null (reading 'roomCode')\n    at runTests (D:\\NEXUS\\NEXUS\\scripts\\test-battles-contests-integration.js:139:38)\n"
+    }
+  ]
+}

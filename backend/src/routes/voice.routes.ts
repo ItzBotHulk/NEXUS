@@ -13,24 +13,27 @@ const LIVEKIT_API_SECRET = process.env.LIVEKIT_API_SECRET || "secret_32bytes_nex
 // Helper to authenticate user
 async function getAuthUser(req: Request) {
   const authHeader = req.headers.authorization;
-  let userEmail = "alex@nexus.dev";
-
-  if (authHeader && authHeader.startsWith("Bearer ")) {
-    try {
-      const token = authHeader.split(" ")[1];
-      const decoded = jwt.verify(token, JWT_SECRET) as any;
-      if (decoded?.email) userEmail = decoded.email;
-    } catch {
-      // fallback
-    }
-  } else if (req.query.email) {
-    userEmail = String(req.query.email);
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    return null;
   }
 
-  return await prisma.user.findUnique({
-    where: { email: userEmail },
-    include: { profile: true },
-  });
+  try {
+    const token = authHeader.split(" ")[1];
+    const decoded = jwt.verify(token, JWT_SECRET) as any;
+    if (!decoded?.id && !decoded?.email) return null;
+
+    return await prisma.user.findFirst({
+      where: {
+        OR: [
+          ...(decoded.id ? [{ id: decoded.id }] : []),
+          ...(decoded.email ? [{ email: decoded.email }] : []),
+        ],
+      },
+      include: { profile: true },
+    });
+  } catch {
+    return null;
+  }
 }
 
 // Generate LiveKit compatible JWT access token
@@ -97,6 +100,20 @@ router.post("/token", async (req: Request, res: Response) => {
             role: "MEMBER",
           },
         });
+      }
+
+      // Persist active VoiceRoom record
+      const existingRoom = await prisma.voiceRoom.findFirst({
+        where: { communityId: community.id, name: roomName },
+      });
+      if (!existingRoom) {
+        await prisma.voiceRoom.create({
+          data: {
+            communityId: community.id,
+            name: roomName,
+            activeUsersCount: 1,
+          },
+        }).catch(() => {});
       }
     }
 

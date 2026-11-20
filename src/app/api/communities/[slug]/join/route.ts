@@ -7,13 +7,37 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ slu
   try {
     const { slug } = await params;
     const session = await getServerSession(authOptions);
-    const userId = (session?.user as { id?: string })?.id;
+    let userId = (session?.user as { id?: string })?.id;
+
+    if (!userId && session?.user?.email) {
+      const dbUser = await prisma.user.findUnique({
+        where: { email: session.user.email },
+        select: { id: true },
+      });
+      userId = dbUser?.id;
+    }
 
     if (!userId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const community = await prisma.community.findUnique({ where: { slug } });
+    const cleanSlug = slug.toLowerCase().trim().replace(/^#/, "");
+    const community = await prisma.community.findFirst({
+      where: {
+        OR: [
+          { slug: cleanSlug },
+          { id: cleanSlug },
+          ...(cleanSlug === "codequest-official" || cleanSlug === "codequest" ? [{ slug: "nexus-official" }] : []),
+          ...(cleanSlug === "nexus-official" ? [{ slug: "codequest-official" }] : []),
+        ],
+      },
+      include: {
+        channels: {
+          orderBy: { createdAt: "asc" },
+        },
+      },
+    });
+
     if (!community) {
       return NextResponse.json({ error: "Community not found" }, { status: 404 });
     }
@@ -27,8 +51,16 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ slu
       },
     });
 
+    const firstTextChannel = community.channels.find((ch) => ch.type === "TEXT") || community.channels[0];
+
     if (existingMember) {
-      return NextResponse.json({ message: "Already a member", role: existingMember.role });
+      return NextResponse.json({
+        message: "Already a member",
+        role: existingMember.role,
+        communityId: community.id,
+        slug: community.slug,
+        channelId: firstTextChannel?.id || "general",
+      });
     }
 
     const member = await prisma.communityMember.create({
@@ -39,7 +71,15 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ slu
       },
     });
 
-    return NextResponse.json(member, { status: 201 });
+    return NextResponse.json(
+      {
+        ...member,
+        communityId: community.id,
+        slug: community.slug,
+        channelId: firstTextChannel?.id || "general",
+      },
+      { status: 201 }
+    );
   } catch (error) {
     console.error("POST /api/communities/[slug]/join error:", error);
     return NextResponse.json({ error: "Failed to join community" }, { status: 500 });

@@ -122,9 +122,10 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
 
     initSocket();
 
+    const currentReconnectTimeout = reconnectTimeoutRef.current;
     return () => {
       active = false;
-      if (reconnectTimeoutRef.current) clearTimeout(reconnectTimeoutRef.current);
+      if (currentReconnectTimeout) clearTimeout(currentReconnectTimeout);
     };
   }, [session]);
 

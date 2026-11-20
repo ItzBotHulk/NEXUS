@@ -13,14 +13,30 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ slu
   try {
     const { slug } = await params;
     const session = await getServerSession(authOptions);
-    const userId = (session?.user as { id?: string })?.id;
+    let userId = (session?.user as { id?: string })?.id;
+
+    if (!userId && session?.user?.email) {
+      const dbUser = await prisma.user.findUnique({
+        where: { email: session.user.email },
+        select: { id: true },
+      });
+      userId = dbUser?.id;
+    }
 
     if (!userId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const community = await prisma.community.findUnique({
-      where: { slug },
+    const cleanSlug = slug.toLowerCase().trim().replace(/^#/, "");
+    const community = await prisma.community.findFirst({
+      where: {
+        OR: [
+          { slug: cleanSlug },
+          { id: cleanSlug },
+          ...(cleanSlug === "codequest-official" || cleanSlug === "codequest" ? [{ slug: "nexus-official" }] : []),
+          ...(cleanSlug === "nexus-official" ? [{ slug: "codequest-official" }] : []),
+        ],
+      },
       include: { members: true },
     });
 

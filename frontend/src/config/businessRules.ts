@@ -7,6 +7,7 @@ export interface RatingTierInfo {
   maxRating?: number;
   color: string;
   badge: string;
+  percentile?: string;
 }
 
 export const BUSINESS_RULES = {
@@ -19,12 +20,12 @@ export const BUSINESS_RULES = {
 
   // Rating Tiers (New users begin in Bronze at 1000 Elo)
   RATING_TIERS: {
-    BRONZE: { label: "Bronze", minRating: 0, maxRating: 1199, color: "#9EABC0", badge: "🥉" },
-    SILVER: { label: "Silver", minRating: 1200, maxRating: 1449, color: "#C4CFDD", badge: "🥈" },
-    GOLD: { label: "Gold", minRating: 1450, maxRating: 1649, color: "#FBBF24", badge: "🥇" },
-    PLATINUM: { label: "Platinum", minRating: 1650, maxRating: 1849, color: "#00C8E5", badge: "💠" },
-    DIAMOND: { label: "Diamond", minRating: 1850, maxRating: 2199, color: "#38BDF8", badge: "💎" },
-    APEX: { label: "Apex", minRating: 2200, color: "#C084FC", badge: "👑" },
+    BRONZE: { label: "Bronze", minRating: 0, maxRating: 1199, color: "#9EABC0", badge: "🥉", percentile: "75%" },
+    SILVER: { label: "Silver", minRating: 1200, maxRating: 1449, color: "#C4CFDD", badge: "🥈", percentile: "40%" },
+    GOLD: { label: "Gold", minRating: 1450, maxRating: 1649, color: "#FBBF24", badge: "🥇", percentile: "15%" },
+    PLATINUM: { label: "Platinum", minRating: 1650, maxRating: 1849, color: "#00C8E5", badge: "💠", percentile: "5%" },
+    DIAMOND: { label: "Diamond", minRating: 1850, maxRating: 2199, color: "#38BDF8", badge: "💎", percentile: "1%" },
+    APEX: { label: "Apex", minRating: 2200, color: "#C084FC", badge: "👑", percentile: "0.1%" },
   } as Record<string, RatingTierInfo>,
 
   // 1v1 Battle Rewards
@@ -41,9 +42,9 @@ export const BUSINESS_RULES = {
   // Company Challenges & B2B Billing
   INITIAL_COMPANY_CREDITS: 3,
   TIER_CREDIT_PACKS: {
-    SPRINT: { price: 149, priceInCents: 14900, credits: 1, name: "CodeQuest Single Sprint Challenge" },
-    PRO: { price: 499, priceInCents: 49900, credits: 5, name: "CodeQuest Pro Hiring Hackathon" },
-    ENTERPRISE: { price: 1299, priceInCents: 129900, credits: 15, name: "CodeQuest Enterprise Talent Arena" },
+    SPRINT: { price: 11999, priceInCents: 1199900, priceInPaise: 1199900, currency: "INR", symbol: "₹", credits: 1, name: "CodeQuest Single Sprint Challenge" },
+    PRO: { price: 39999, priceInCents: 3999900, priceInPaise: 3999900, currency: "INR", symbol: "₹", credits: 5, name: "CodeQuest Pro Hiring Hackathon" },
+    ENTERPRISE: { price: 99999, priceInCents: 9999900, priceInPaise: 9999900, currency: "INR", symbol: "₹", credits: 15, name: "CodeQuest Enterprise Talent Arena" },
   } as const,
 
   // Execution Limits
@@ -57,6 +58,7 @@ export function getTierForRating(rating: number): {
   label: string;
   color: string;
   badge: string;
+  percentile: string;
   tier: RatingTierInfo;
 } {
   let tierInfo: RatingTierInfo;
@@ -86,6 +88,7 @@ export function getTierForRating(rating: number): {
     label: tierInfo.label,
     color: tierInfo.color,
     badge: tierInfo.badge,
+    percentile: tierInfo.percentile || "50%",
     tier: tierInfo,
   };
 }

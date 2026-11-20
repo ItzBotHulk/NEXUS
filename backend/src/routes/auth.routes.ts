@@ -52,7 +52,7 @@ authRouter.post("/register", async (req: Request, res: Response) => {
         role: role || "USER",
         profile: {
           create: {
-            bio: role === "COMPANY" ? `${companyName} Hiring Team on NEXUS.` : "Competitive Coder on NEXUS.",
+            bio: role === "COMPANY" ? `${companyName} Hiring Team on CodeQuest.` : "Competitive Coder on CodeQuest.",
             currentRank: "BRONZE",
             rating: 1200,
           },
@@ -67,7 +67,7 @@ authRouter.post("/register", async (req: Request, res: Response) => {
                   industry: industry || "Technology",
                   companySize: companySize || "11-50",
                   planTier: "FREE",
-                  challengeCredits: 1,
+                  challengeCredits: 3,
                   isVerified: true,
                 },
               },
@@ -79,6 +79,20 @@ authRouter.post("/register", async (req: Request, res: Response) => {
         company: true,
       },
     });
+
+    // Auto-enroll in official community
+    const officialCommunity = await prisma.community.findFirst({
+      where: { slug: "nexus-official" },
+    });
+    if (officialCommunity) {
+      await prisma.communityMember.create({
+        data: {
+          communityId: officialCommunity.id,
+          userId: newUser.id,
+          role: "MEMBER",
+        },
+      }).catch(() => {});
+    }
 
     const token = jwt.sign(
       { id: newUser.id, email: newUser.email, role: newUser.role, companyId: newUser.company?.id },

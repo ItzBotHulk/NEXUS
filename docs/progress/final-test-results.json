@@ -1,0 +1,70 @@
+{
+  "totalPassed": 9,
+  "totalFailed": 0,
+  "suiteCount": 9,
+  "results": [
+    {
+      "name": "Branding Audit",
+      "script": "scripts/check-branding.js",
+      "status": "PASSED",
+      "durationMs": 294,
+      "stdout": "🔍 Running CodeQuest Branding & Nomenclature Audit...\n✅ Branding check passed: Zero user-facing \"NEXUS\" occurrences found in frontend code.\n\n"
+    },
+    {
+      "name": "Login-First & Security Gate",
+      "script": "scripts/test-login-first.js",
+      "status": "PASSED",
+      "durationMs": 5593,
+      "stdout": "ol header includes revalidation directive (got \"no-store, must-revalidate\")\n  ✓ PASS: Pragma header equals \"no-cache\"\n  ✓ PASS: Expires header equals \"0\"\n\n=======================================================\n📊 RESULTS: 67 PASSED, 0 FAILED\n=======================================================\n\n"
+    },
+    {
+      "name": "Auth & Session Integration",
+      "script": "scripts/test-auth-integration.js",
+      "status": "PASSED",
+      "durationMs": 727,
+      "stdout": "46\"\n  [PASS] Granted 3 free challenge creation credits (3)\n  [PASS] Newly registered company can immediately log in\n  [PASS] Login returns linked company profile\n\n==================================================\nTEST SUMMARY: 26 PASSED | 0 FAILED\n==================================================\n"
+    },
+    {
+      "name": "Foundation V2 Navigation & Shell",
+      "script": "scripts/test-phase1-foundation-v2.js",
+      "status": "PASSED",
+      "durationMs": 26647,
+      "stdout": "bile bottom bar visible with quick action items\n  ✓ PASS: Zero horizontal overflow at 390px\n  📸 Screenshot saved: phase1_developer_dashboard_mobile_390.png\n\n=======================================================\nRESULTS: 33 passed, 0 failed\n=======================================================\n\n"
+    },
+    {
+      "name": "Practice Core & Execution Runner",
+      "script": "scripts/test-phase2-practice-core.js",
+      "status": "PASSED",
+      "durationMs": 38597,
+      "stdout": "tudio at 390px (scrollWidth: 390px)\n  ✓ PASS: Problem studio statement renders cleanly on mobile\n  📸 Screenshot saved: phase2_problem_studio_mobile_390.png\n\n=======================================================\nRESULTS: 49 passed, 0 failed\n=======================================================\n\n"
+    },
+    {
+      "name": "Study Plans Admin Studio",
+      "script": "scripts/test-phase2-study-plans-admin.js",
+      "status": "PASSED",
+      "durationMs": 7671,
+      "stdout": "  Verifying mobile layout at 390px...\n  ✓ PASS: Admin UI has zero horizontal overflow at 390px\n  📸 Screenshot saved: phase2_admin_study_plans_mobile_390.png\n\n=======================================================\nRESULTS: 26 passed, 0 failed\n=======================================================\n"
+    },
+    {
+      "name": "Study Plans Student Learning",
+      "script": "scripts/test-phase3-study-plans-student.js",
+      "status": "PASSED",
+      "durationMs": 18813,
+      "stdout": "nshot saved: phase3_study_plans_learn_1440.png\nVerifying learning studio on Mobile (390px)...\n  📸 Screenshot saved: phase3_study_plans_learn_mobile_390.png\n\n=======================================================\nRESULTS: 39 passed, 0 failed\n=======================================================\n\n"
+    },
+    {
+      "name": "Realtime Chat & Voice Signaling",
+      "script": "scripts/test-chat-voice-integration.js",
+      "status": "PASSED",
+      "durationMs": 556,
+      "stdout": "e change (muted: true)\n  [PASS] Client B received Client A speaking indicator (isSpeaking: true)\n  [PASS] Client A removed from voice room on tab close/disconnect\n\n==================================================\nTEST RESULTS: 30 PASSED, 0 FAILED\n==================================================\n"
+    },
+    {
+      "name": "1v1 Battles & Contests Matchmaker",
+      "script": "scripts/test-battles-contests-integration.js",
+      "status": "PASSED",
+      "durationMs": 16977,
+      "stdout": "ejected with 400: \"This contest has ended\"\n  [PASS] Proctored chat attempt strictly blocked server-side: \"Chat disabled during proctored contest\"\n\n==========================================================\nTEST SUMMARY: 39 PASSED | 0 FAILED\n==========================================================\n"
+    }
+  ]
+}

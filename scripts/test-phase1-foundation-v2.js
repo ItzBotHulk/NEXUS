@@ -246,7 +246,7 @@ async function runPhase1Verification() {
     await navigateTo(`${BASE_URL}/communities/nexus-official/${chanParam}`, 3500);
 
     const commCheck = await evaluate(`({
-      hasCommunitySwitcher: document.body.innerText.includes('NEXUS Official'),
+      hasCommunitySwitcher: document.body.innerText.includes('CodeQuest Official') || document.body.innerText.includes('NEXUS Official'),
       hasChannelList: document.body.innerText.toLowerCase().includes('text channels'),
       hasChatHeader: document.querySelector('header') !== null,
       hasNoCuidInHeader: !document.querySelector('header')?.innerText.includes('cmw'),

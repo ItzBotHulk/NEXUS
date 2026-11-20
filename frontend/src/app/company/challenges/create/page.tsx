@@ -11,7 +11,7 @@ import {
   ArrowRight,
   AlertCircle,
   Building2,
-  DollarSign,
+  IndianRupee,
   Briefcase,
   MapPin,
   CheckCircle2,
@@ -36,11 +36,11 @@ export default function CreateChallengePage() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [jobRole, setJobRole] = useState("");
-  const [salaryRange, setSalaryRange] = useState("$120,000 - $160,000");
+  const [salaryRange, setSalaryRange] = useState("₹18,00,000 - ₹28,00,000");
   const [location, setLocation] = useState("Remote");
   const [minRatingRequired, setMinRatingRequired] = useState(1450); // Default Silver Gate
   const [durationMinutes, setDurationMinutes] = useState(90);
-  const [prizePool, setPrizePool] = useState("$1,000 Signing Bonus + Direct Final Round");
+  const [prizePool, setPrizePool] = useState("₹75,000 Signing Bonus + Direct Final Round");
 
   const [availableProblems, setAvailableProblems] = useState<Problem[]>([]);
   const [selectedProblemIds, setSelectedProblemIds] = useState<string[]>([]);
@@ -255,12 +255,12 @@ export default function CreateChallengePage() {
                   Compensation / Salary
                 </label>
                 <div className="relative">
-                  <DollarSign className="w-4 h-4 text-slate-400 absolute left-3 top-3.5" />
+                  <IndianRupee className="w-4 h-4 text-slate-400 absolute left-3 top-3.5" />
                   <input
                     type="text"
                     value={salaryRange}
                     onChange={(e) => setSalaryRange(e.target.value)}
-                    placeholder="$140,000 - $180,000"
+                    placeholder="₹18,00,000 - ₹28,00,000"
                     className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#0C0F17] border border-surface-border text-white text-sm font-medium placeholder:text-slate-500 focus:outline-none focus:border-nexus-blue transition-all"
                   />
                 </div>
@@ -355,7 +355,7 @@ export default function CreateChallengePage() {
                   type="text"
                   value={prizePool}
                   onChange={(e) => setPrizePool(e.target.value)}
-                  placeholder="e.g. $1,000 Signing Bonus + Direct Interview"
+                  placeholder="e.g. ₹50,000 Signing Bonus + Direct Interview"
                   className="w-full px-4 py-2.5 rounded-xl bg-[#0C0F17] border border-surface-border text-white text-sm font-medium placeholder:text-slate-500 focus:outline-none focus:border-nexus-blue transition-all"
                 />
               </div>

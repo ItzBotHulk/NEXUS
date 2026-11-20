@@ -62,7 +62,7 @@ export function HeroSection() {
             <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
           </Link>
           <Link
-            href="/problems"
+            href="/login?callbackUrl=/problems"
             className="w-full sm:w-auto px-8 py-4 rounded-xl text-sm font-mono font-semibold uppercase tracking-wider text-editorial-white bg-canvas-card hover:bg-canvas-float border border-canvas-hairline hover:border-volt/40 transition-all flex items-center justify-center gap-2"
           >
             <Code2 className="w-4 h-4 text-volt" />
@@ -99,8 +99,8 @@ export function HeroSection() {
 
           {/* Code Body */}
           <div className="p-5 text-xs text-slate-300 leading-relaxed overflow-x-auto bg-[#070A10]">
-            <div className="text-slate-500 select-none mb-1">// Player 1: alex_coder (1186 Elo) vs Player 2: sarah_t (1210 Elo)</div>
-            <div className="text-slate-500 select-none mb-2">// Objective: Return indices of two numbers that add up to target</div>
+            <div className="text-slate-500 select-none mb-1">{"// Player 1: alex_coder (1186 Elo) vs Player 2: sarah_t (1210 Elo)"}</div>
+            <div className="text-slate-500 select-none mb-2">{"// Objective: Return indices of two numbers that add up to target"}</div>
             <p>
               <span className="text-cyan-400 font-semibold">function</span> <span className="text-volt font-semibold">twoSum</span>(nums: <span className="text-amber-300">number[]</span>, target: <span className="text-amber-300">number</span>): <span className="text-amber-300">number[]</span> &#123;
             </p>

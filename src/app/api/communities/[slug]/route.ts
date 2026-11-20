@@ -7,10 +7,26 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ slug
   try {
     const { slug } = await params;
     const session = await getServerSession(authOptions);
-    const userId = (session?.user as { id?: string })?.id;
+    let userId = (session?.user as { id?: string })?.id;
 
-    const community = await prisma.community.findUnique({
-      where: { slug },
+    if (!userId && session?.user?.email) {
+      const dbUser = await prisma.user.findUnique({
+        where: { email: session.user.email },
+        select: { id: true },
+      });
+      userId = dbUser?.id;
+    }
+
+    const cleanSlug = slug.toLowerCase().trim().replace(/^#/, "");
+    const community = await prisma.community.findFirst({
+      where: {
+        OR: [
+          { slug: cleanSlug },
+          { id: cleanSlug },
+          ...(cleanSlug === "codequest-official" || cleanSlug === "codequest" ? [{ slug: "nexus-official" }] : []),
+          ...(cleanSlug === "nexus-official" ? [{ slug: "codequest-official" }] : []),
+        ],
+      },
       include: {
         channels: {
           orderBy: { createdAt: "asc" },

@@ -12,6 +12,7 @@ export interface AuthenticatedUser {
   email: string;
   username: string;
   role: string;
+  rating?: number;
 }
 
 // Voice Room Participants State
@@ -74,6 +75,8 @@ interface ActiveBattle {
 }
 
 const activeBattles = new Map<string, ActiveBattle>();
+const privateWaitingRooms = new Map<string, { socketId: string; user: any; difficulty: string; createdAt: number }>();
+const queueBotTimers = new Map<string, NodeJS.Timeout>();
 
 // Online users presence
 const onlineUsers = new Map<string, Set<string>>(); // userId -> Set of socketIds
@@ -96,22 +99,6 @@ export function setupSocketServer(httpServer: HttpServer): SocketIOServer {
         socket.handshake.headers?.authorization?.replace(/^Bearer\s+/i, "");
 
       if (!token) {
-        // Fallback demo user for guest/preview exploration
-        const demoUser = await prisma.user.findFirst({
-          where: { email: "alex@nexus.dev" },
-          include: { profile: true },
-        });
-
-        if (demoUser) {
-          socket.data.user = {
-            id: demoUser.id,
-            email: demoUser.email,
-            username: demoUser.username,
-            role: demoUser.role,
-            rating: demoUser.profile?.rating || 1200,
-          };
-          return next();
-        }
         return next(new Error("Authentication token required"));
       }
 
@@ -167,11 +154,13 @@ export function setupSocketServer(httpServer: HttpServer): SocketIOServer {
       const existingIdx = matchmakingQueue.findIndex((q) => q.user.id === user.id);
       if (existingIdx !== -1) matchmakingQueue.splice(existingIdx, 1);
 
-      // Check for an opponent in similar rating range (within +/- 300 ELO)
+      // Check for an opponent in similar rating range (within +/- 300 ELO) and same difficulty
       const opponentIdx = matchmakingQueue.findIndex(
         (q) =>
           q.user.id !== user.id &&
-          Math.abs(q.rating - user.rating) <= 350
+          q.difficulty === difficulty &&
+          Math.abs(q.rating - user.rating) <= 350 &&
+          io.sockets.sockets.get(q.socketId)?.connected
       );
 
       if (opponentIdx !== -1) {
@@ -281,7 +270,7 @@ export function setupSocketServer(httpServer: HttpServer): SocketIOServer {
           }
         }, 1000);
 
-        io.to(roomCode).emit("battle:match:found", {
+        const matchPayload = {
           roomCode,
           battleId: battleRecord.id,
           problem: activeMatch.problem,
@@ -293,14 +282,34 @@ export function setupSocketServer(httpServer: HttpServer): SocketIOServer {
             totalCount: activeMatch.problem.testCases.length,
             solved: false,
           })),
+          player1: {
+            id: user.id,
+            username: user.username,
+            rating: user.rating,
+          },
+          player2: {
+            id: opponent.user.id,
+            username: opponent.user.username,
+            rating: opponent.rating,
+          },
           durationSeconds: activeMatch.durationSeconds,
-        });
+        };
+
+        socket.emit("battle:match:found", matchPayload);
+        socket.emit("battle:matched", matchPayload);
+        if (opponentSocket) {
+          opponentSocket.emit("battle:match:found", matchPayload);
+          opponentSocket.emit("battle:matched", matchPayload);
+        }
+        io.to(roomCode).emit("battle:match:found", matchPayload);
+        io.to(roomCode).emit("battle:matched", matchPayload);
       } else {
         // Enqueue player
+        const userRating = user.rating || 1200;
         matchmakingQueue.push({
           socketId: socket.id,
           user,
-          rating: user.rating,
+          rating: userRating,
           difficulty,
           joinedAt: Date.now(),
         });
@@ -308,6 +317,126 @@ export function setupSocketServer(httpServer: HttpServer): SocketIOServer {
           message: "Searching for competitive opponent...",
           queueSize: matchmakingQueue.length,
         });
+
+        // 12s Bot matchmaker fallback
+        const botTimer = setTimeout(async () => {
+          const idx = matchmakingQueue.findIndex((q) => q.socketId === socket.id);
+          if (idx === -1) return;
+          matchmakingQueue.splice(idx, 1);
+          queueBotTimers.delete(socket.id);
+
+          let problem = await prisma.problem.findFirst({
+            where: { difficulty },
+            include: { testCases: true },
+          });
+          if (!problem) {
+            problem = await prisma.problem.findFirst({ include: { testCases: true } });
+          }
+          if (!problem) return;
+
+          const botRoomCode = `BOT-${Math.floor(1000 + Math.random() * 9000)}`;
+          socket.join(botRoomCode);
+
+          const botRating = Math.max(1000, (user.rating || 1200) - 20);
+          const botUser: AuthenticatedUser = {
+            id: `bot_nexus_${Date.now()}`,
+            username: "CodeQuest_Bot",
+            email: "bot@codequest.dev",
+            role: "USER",
+            rating: botRating,
+          };
+
+          let starterCodeObj: Record<string, string> = {};
+          try {
+            starterCodeObj = problem.starterCode ? JSON.parse(problem.starterCode) : {};
+          } catch {
+            starterCodeObj = {};
+          }
+
+          const battleRecord = await prisma.battle.create({
+            data: {
+              roomCode: botRoomCode,
+              title: `1v1 Practice Bot Duel: ${problem.title}`,
+              hostId: user.id,
+              problemId: problem.id,
+              status: "IN_PROGRESS",
+              difficulty: problem.difficulty,
+              timerMinutes: 15,
+              participants: {
+                create: [
+                  { userId: user.id, ready: true, score: 0 },
+                ],
+              },
+            },
+          });
+
+          const activeMatch: ActiveBattle = {
+            roomCode: botRoomCode,
+            battleId: battleRecord.id,
+            problem: {
+              id: problem.id,
+              title: problem.title,
+              slug: problem.slug,
+              difficulty: problem.difficulty,
+              description: problem.description,
+              starterCode: starterCodeObj,
+              testCases: problem.testCases,
+            },
+            durationSeconds: 15 * 60,
+            remainingSeconds: 15 * 60,
+            status: "IN_PROGRESS",
+            players: {
+              [user.id]: {
+                user,
+                socketId: socket.id,
+                rating: user.rating || 1200,
+                isReady: true,
+                score: 0,
+                passCount: 0,
+                totalCount: problem.testCases.length,
+                solved: false,
+              },
+              [botUser.id]: {
+                user: botUser,
+                socketId: "bot_socket",
+                rating: botRating,
+                isReady: true,
+                score: 0,
+                passCount: 0,
+                totalCount: problem.testCases.length,
+                solved: false,
+              },
+            },
+          };
+
+          activeBattles.set(botRoomCode, activeMatch);
+
+          const matchPayload = {
+            roomCode: botRoomCode,
+            battleId: battleRecord.id,
+            problem: activeMatch.problem,
+            players: Object.values(activeMatch.players).map((p) => ({
+              id: p.user.id,
+              username: p.user.username,
+              rating: p.rating,
+              passCount: 0,
+              totalCount: activeMatch.problem.testCases.length,
+              solved: false,
+            })),
+            player1: {
+              id: user.id,
+              username: user.username,
+              rating: user.rating || 1200,
+            },
+            player2: botUser,
+            durationSeconds: activeMatch.durationSeconds,
+          };
+
+          socket.emit("battle:match:found", matchPayload);
+          socket.emit("battle:matched", matchPayload);
+        }, 12000);
+
+        queueBotTimers.set(socket.id, botTimer);
       }
     });
 
@@ -315,11 +444,16 @@ export function setupSocketServer(httpServer: HttpServer): SocketIOServer {
     socket.on("battle:queue:leave", () => {
       const idx = matchmakingQueue.findIndex((q) => q.user.id === user.id);
       if (idx !== -1) matchmakingQueue.splice(idx, 1);
+      const timer = queueBotTimers.get(socket.id);
+      if (timer) {
+        clearTimeout(timer);
+        queueBotTimers.delete(socket.id);
+      }
       socket.emit("battle:queue:left");
     });
 
     // 3. Create or Join Private Room
-    socket.on("battle:room:join", async (data: { roomCode?: string }) => {
+    socket.on("battle:room:join", async (data: { roomCode?: string; difficulty?: string }) => {
       const roomCode = data?.roomCode?.trim().toUpperCase();
       if (!roomCode) return;
 
@@ -346,6 +480,146 @@ export function setupSocketServer(httpServer: HttpServer): SocketIOServer {
             solved: p.solved,
           })),
           status: match.status,
+        });
+        return;
+      }
+
+      // Check if a host is already waiting in this private room
+      const waitingHost = privateWaitingRooms.get(roomCode);
+      if (waitingHost && waitingHost.user.id !== user.id) {
+        privateWaitingRooms.delete(roomCode);
+        const hostSocket = io.sockets.sockets.get(waitingHost.socketId);
+        if (hostSocket) hostSocket.join(roomCode);
+
+        let problem = await prisma.problem.findFirst({
+          where: { difficulty: waitingHost.difficulty || "EASY" },
+          include: { testCases: true },
+        });
+        if (!problem) {
+          problem = await prisma.problem.findFirst({ include: { testCases: true } });
+        }
+        if (!problem) return;
+
+        let starterCodeObj: Record<string, string> = {};
+        try {
+          starterCodeObj = problem.starterCode ? JSON.parse(problem.starterCode) : {};
+        } catch {
+          starterCodeObj = {};
+        }
+
+        const battleRecord = await prisma.battle.create({
+          data: {
+            roomCode,
+            title: `1v1 Private Duel: ${problem.title}`,
+            hostId: waitingHost.user.id,
+            problemId: problem.id,
+            status: "IN_PROGRESS",
+            difficulty: problem.difficulty,
+            timerMinutes: 15,
+            participants: {
+              create: [
+                { userId: waitingHost.user.id, ready: true, score: 0 },
+                { userId: user.id, ready: true, score: 0 },
+              ],
+            },
+          },
+        });
+
+        const activeMatch: ActiveBattle = {
+          roomCode,
+          battleId: battleRecord.id,
+          problem: {
+            id: problem.id,
+            title: problem.title,
+            slug: problem.slug,
+            difficulty: problem.difficulty,
+            description: problem.description,
+            starterCode: starterCodeObj,
+            testCases: problem.testCases,
+          },
+          durationSeconds: 15 * 60,
+          remainingSeconds: 15 * 60,
+          status: "IN_PROGRESS",
+          players: {
+            [waitingHost.user.id]: {
+              user: waitingHost.user,
+              socketId: waitingHost.socketId,
+              rating: waitingHost.user.rating || 1200,
+              isReady: true,
+              score: 0,
+              passCount: 0,
+              totalCount: problem.testCases.length,
+              solved: false,
+            },
+            [user.id]: {
+              user,
+              socketId: socket.id,
+              rating: user.rating || 1200,
+              isReady: true,
+              score: 0,
+              passCount: 0,
+              totalCount: problem.testCases.length,
+              solved: false,
+            },
+          },
+        };
+
+        activeBattles.set(roomCode, activeMatch);
+
+        activeMatch.timerInterval = setInterval(() => {
+          activeMatch.remainingSeconds -= 1;
+          io.to(roomCode).emit("battle:timer:tick", {
+            remainingSeconds: activeMatch.remainingSeconds,
+          });
+
+          if (activeMatch.remainingSeconds <= 0) {
+            handleBattleTimeout(roomCode, io);
+          }
+        }, 1000);
+
+        const matchPayload = {
+          roomCode,
+          battleId: battleRecord.id,
+          problem: activeMatch.problem,
+          players: Object.values(activeMatch.players).map((p) => ({
+            id: p.user.id,
+            username: p.user.username,
+            rating: p.rating,
+            passCount: 0,
+            totalCount: activeMatch.problem.testCases.length,
+            solved: false,
+          })),
+          player1: {
+            id: waitingHost.user.id,
+            username: waitingHost.user.username,
+            rating: waitingHost.user.rating || 1200,
+          },
+          player2: {
+            id: user.id,
+            username: user.username,
+            rating: user.rating || 1200,
+          },
+          durationSeconds: activeMatch.durationSeconds,
+        };
+
+        socket.emit("battle:match:found", matchPayload);
+        socket.emit("battle:matched", matchPayload);
+        if (hostSocket) {
+          hostSocket.emit("battle:match:found", matchPayload);
+          hostSocket.emit("battle:matched", matchPayload);
+        }
+        io.to(roomCode).emit("battle:match:found", matchPayload);
+        io.to(roomCode).emit("battle:matched", matchPayload);
+      } else {
+        privateWaitingRooms.set(roomCode, {
+          socketId: socket.id,
+          user,
+          difficulty: data.difficulty || "EASY",
+          createdAt: Date.now(),
+        });
+        socket.emit("battle:room:waiting", {
+          roomCode,
+          message: "Waiting for opponent to join private duel...",
         });
       }
     });
@@ -413,6 +687,7 @@ export function setupSocketServer(httpServer: HttpServer): SocketIOServer {
     socket.on("chat:channel:join", (data: { channelId: string }) => {
       if (data?.channelId) {
         socket.join(`channel:${data.channelId}`);
+        socket.emit("chat:channel:joined", { channelId: data.channelId });
       }
     });
 
@@ -420,6 +695,7 @@ export function setupSocketServer(httpServer: HttpServer): SocketIOServer {
     socket.on("chat:channel:leave", (data: { channelId: string }) => {
       if (data?.channelId) {
         socket.leave(`channel:${data.channelId}`);
+        socket.emit("chat:channel:left", { channelId: data.channelId });
       }
     });
 
@@ -446,6 +722,21 @@ export function setupSocketServer(httpServer: HttpServer): SocketIOServer {
           // Spam rate limit
           if (isSpamming(user.id)) {
             socket.emit("chat:error", { message: "Slow down! You are sending messages too quickly." });
+            return;
+          }
+
+          // Anti-cheat: Block chat during active proctored contest
+          const activeContestParticipant = await prisma.challengeParticipant.findFirst({
+            where: {
+              userId: user.id,
+              status: "IN_PROGRESS",
+              challenge: {
+                status: "ACTIVE",
+              },
+            },
+          });
+          if (activeContestParticipant) {
+            socket.emit("chat:error", { message: "Chat disabled during proctored contest" });
             return;
           }
 
@@ -498,9 +789,16 @@ export function setupSocketServer(httpServer: HttpServer): SocketIOServer {
             }
           }
 
+          // Acknowledge sender
+          socket.emit("chat:message:sent", {
+            clientTempId: (data as any).clientTempId,
+            messageId: savedMessage.id,
+          });
+
           // Broadcast to everyone in channel
           io.to(`channel:${channelId}`).emit("chat:message:new", {
             ...savedMessage,
+            clientTempId: (data as any).clientTempId,
             replyTo: replyTo || null,
           });
         } catch (err) {
@@ -622,6 +920,10 @@ export function setupSocketServer(httpServer: HttpServer): SocketIOServer {
 
         // Broadcast current participants in room
         const participants = Array.from(roomMap.values());
+        socket.emit("voice:room:joined", {
+          roomName,
+          participants,
+        });
         io.to(`voice:${roomName}`).emit("voice:room:participants", {
           roomName,
           participants,
@@ -772,6 +1074,11 @@ export function setupSocketServer(httpServer: HttpServer): SocketIOServer {
       // Remove from matchmaking queue
       const qIdx = matchmakingQueue.findIndex((q) => q.socketId === socket.id);
       if (qIdx !== -1) matchmakingQueue.splice(qIdx, 1);
+      const timer = queueBotTimers.get(socket.id);
+      if (timer) {
+        clearTimeout(timer);
+        queueBotTimers.delete(socket.id);
+      }
 
       // Cleanup voice rooms
       for (const [roomName, roomMap] of voiceRooms.entries()) {

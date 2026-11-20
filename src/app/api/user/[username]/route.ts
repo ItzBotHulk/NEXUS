@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
-import { getTierForRating } from "@/config/businessRules";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 
 export async function GET(
   req: NextRequest,
@@ -8,95 +8,37 @@ export async function GET(
 ) {
   try {
     const { username } = await params;
+    const session = await getServerSession(authOptions);
+    const userEmail = session?.user?.email || "";
 
-    const user = await prisma.user.findFirst({
-      where: {
-        username: { equals: username },
-        role: "USER",
-      },
-      select: {
-        id: true,
-        username: true,
-        image: true,
-        createdAt: true,
-        profile: {
-          select: {
-            bio: true,
-            country: true,
-            languages: true,
-            currentRank: true,
-            rating: true,
-            xp: true,
-            easySolved: true,
-            mediumSolved: true,
-            hardSolved: true,
-            battlesPlayed: true,
-            battlesWon: true,
-            currentStreak: true,
-            longestStreak: true,
-          },
-        },
-        achievements: {
-          select: {
-            unlockedAt: true,
-            achievement: {
-              select: {
-                code: true,
-                name: true,
-                description: true,
-                icon: true,
-              },
-            },
-          },
-        },
-        submissions: {
-          where: { status: "ACCEPTED" },
-          take: 10,
-          orderBy: { createdAt: "desc" },
-          select: {
-            id: true,
-            language: true,
-            executionTime: true,
-            memory: true,
-            createdAt: true,
-            problem: {
-              select: {
-                title: true,
-                slug: true,
-                difficulty: true,
-                category: true,
-              },
-            },
-          },
-        },
-        ratingHistories: {
-          take: 15,
-          orderBy: { createdAt: "asc" },
-          select: {
-            oldRating: true,
-            newRating: true,
-            ratingChange: true,
-            createdAt: true,
-          },
-        },
-      },
-    });
+    const backendRes = await fetch(
+      `http://localhost:5001/api/user/public/${encodeURIComponent(username)}`,
+      {
+        headers: { "x-user-email": userEmail },
+        cache: "no-store",
+      }
+    );
 
-    if (!user) {
-      return NextResponse.json({ error: "Developer profile not found" }, { status: 404 });
+    if (!backendRes.ok) {
+      if (backendRes.status === 404) {
+        return NextResponse.json(
+          { error: `User @${username} was not found on CodeQuest.` },
+          { status: 404 }
+        );
+      }
+      return NextResponse.json(
+        { error: "Failed to load developer profile" },
+        { status: backendRes.status }
+      );
     }
 
-    const rating = user.profile?.rating || 1000;
-    const tier = getTierForRating(rating);
-
-    return NextResponse.json({
-      user: {
-        ...user,
-        tier,
-      },
-    });
-  } catch (error) {
+    const data = await backendRes.json();
+    return NextResponse.json(data);
+  } catch (error: any) {
     console.error("Public profile API error:", error);
-    return NextResponse.json({ error: "Failed to load public profile" }, { status: 500 });
+    return NextResponse.json(
+      { error: "Internal server error" },
+      { status: 500 }
+    );
   }
 }

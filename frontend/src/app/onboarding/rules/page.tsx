@@ -186,7 +186,7 @@ export default function RulesAndPerksPage() {
                 Cash Bounties & Signing Grants
               </h3>
               <p className="text-xs text-slate-300 leading-relaxed">
-                Many company hackathons include dedicated cash prize pools ($500 to $5,000) and signing
+                Many company hackathons include dedicated cash prize pools (₹50,000 to ₹5,00,000) and signing
                 bonuses paid upon joining as an engineering team member.
               </p>
             </div>
@@ -229,7 +229,7 @@ export default function RulesAndPerksPage() {
               </h3>
               <p className="text-xs text-slate-300 leading-relaxed mb-4">
                 Verified companies (Stripe, FinScale, Acme Systems, etc.) host timed hackathons with custom
-                algorithmic problems and real engineering roles attached ($130k–$220k+).
+                algorithmic problems and real engineering roles attached (₹18L–₹35L+).
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                 <div className="p-3 rounded-xl bg-surface-dark border border-surface-border">

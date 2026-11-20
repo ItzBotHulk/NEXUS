@@ -1,0 +1,681 @@
+{
+  "counts": {
+    "User": 9,
+    "Account": 0,
+    "Session": 0,
+    "Profile": 8,
+    "Problem": 10,
+    "ProblemTestCase": 100,
+    "Submission": 3,
+    "Execution": 30,
+    "Battle": 12,
+    "BattleParticipant": 24,
+    "Community": 3,
+    "CommunityMember": 15,
+    "Channel": 13,
+    "Message": 22,
+    "VoiceRoom": 0,
+    "Friendship": 0,
+    "Notification": 12,
+    "Achievement": 5,
+    "UserAchievement": 3,
+    "RatingHistory": 22,
+    "Company": 3,
+    "CompanyChallenge": 3,
+    "ChallengeParticipant": 2,
+    "ProcessedWebhook": 3,
+    "StudyPlan": 1,
+    "PlanTag": 5,
+    "StudyPlanTag": 5,
+    "PlanStage": 5,
+    "PlanItem": 18,
+    "StudyPlanEnrollment": 0,
+    "ItemProgress": 0,
+    "PlanCommunityLink": 1,
+    "PlanBadge": 1
+  },
+  "emptyModels": [
+    "Account",
+    "Session",
+    "VoiceRoom",
+    "Friendship",
+    "StudyPlanEnrollment",
+    "ItemProgress"
+  ],
+  "populatedModels": [
+    "User",
+    "Profile",
+    "Problem",
+    "ProblemTestCase",
+    "Submission",
+    "Execution",
+    "Battle",
+    "BattleParticipant",
+    "Community",
+    "CommunityMember",
+    "Channel",
+    "Message",
+    "Notification",
+    "Achievement",
+    "UserAchievement",
+    "RatingHistory",
+    "Company",
+    "CompanyChallenge",
+    "ChallengeParticipant",
+    "ProcessedWebhook",
+    "StudyPlan",
+    "PlanTag",
+    "StudyPlanTag",
+    "PlanStage",
+    "PlanItem",
+    "PlanCommunityLink",
+    "PlanBadge"
+  ],
+  "frontendRoutesCount": 67,
+  "frontendRoutes": [
+    {
+      "file": "app/(app)/admin/study-plans/page.tsx",
+      "type": "PAGE",
+      "route": "/admin/study-plans"
+    },
+    {
+      "file": "app/(app)/battle/page.tsx",
+      "type": "PAGE",
+      "route": "/battle"
+    },
+    {
+      "file": "app/(app)/dashboard/page.tsx",
+      "type": "PAGE",
+      "route": "/dashboard"
+    },
+    {
+      "file": "app/(app)/friends/page.tsx",
+      "type": "PAGE",
+      "route": "/friends"
+    },
+    {
+      "file": "app/(app)/leaderboard/page.tsx",
+      "type": "PAGE",
+      "route": "/leaderboard"
+    },
+    {
+      "file": "app/(app)/notifications/page.tsx",
+      "type": "PAGE",
+      "route": "/notifications"
+    },
+    {
+      "file": "app/(app)/problems/page.tsx",
+      "type": "PAGE",
+      "route": "/problems"
+    },
+    {
+      "file": "app/(app)/problems/[slug]/page.tsx",
+      "type": "PAGE",
+      "route": "/problems/[slug]"
+    },
+    {
+      "file": "app/(app)/profile/page.tsx",
+      "type": "PAGE",
+      "route": "/profile"
+    },
+    {
+      "file": "app/(app)/search/page.tsx",
+      "type": "PAGE",
+      "route": "/search"
+    },
+    {
+      "file": "app/(app)/settings/page.tsx",
+      "type": "PAGE",
+      "route": "/settings"
+    },
+    {
+      "file": "app/(app)/study-plans/page.tsx",
+      "type": "PAGE",
+      "route": "/study-plans"
+    },
+    {
+      "file": "app/(app)/study-plans/[slug]/learn/[itemId]/page.tsx",
+      "type": "PAGE",
+      "route": "/study-plans/[slug]/learn/[itemId]"
+    },
+    {
+      "file": "app/(app)/study-plans/[slug]/page.tsx",
+      "type": "PAGE",
+      "route": "/study-plans/[slug]"
+    },
+    {
+      "file": "app/(auth)/forgot-password/page.tsx",
+      "type": "PAGE",
+      "route": "/forgot-password"
+    },
+    {
+      "file": "app/(auth)/login/page.tsx",
+      "type": "PAGE",
+      "route": "/login"
+    },
+    {
+      "file": "app/(auth)/register/page.tsx",
+      "type": "PAGE",
+      "route": "/register"
+    },
+    {
+      "file": "app/(communities)/communities/page.tsx",
+      "type": "PAGE",
+      "route": "/communities"
+    },
+    {
+      "file": "app/(communities)/communities/[communityId]/page.tsx",
+      "type": "PAGE",
+      "route": "/communities/[communityId]"
+    },
+    {
+      "file": "app/(communities)/communities/[communityId]/[channelId]/page.tsx",
+      "type": "PAGE",
+      "route": "/communities/[communityId]/[channelId]"
+    },
+    {
+      "file": "app/api/auth/register/route.ts",
+      "type": "API",
+      "route": "/api/auth/register"
+    },
+    {
+      "file": "app/api/auth/socket-token/route.ts",
+      "type": "API",
+      "route": "/api/auth/socket-token"
+    },
+    {
+      "file": "app/api/auth/[...nextauth]/route.ts",
+      "type": "API",
+      "route": "/api/auth/[...nextauth]"
+    },
+    {
+      "file": "app/api/billing/checkout/route.ts",
+      "type": "API",
+      "route": "/api/billing/checkout"
+    },
+    {
+      "file": "app/api/billing/fulfill/route.ts",
+      "type": "API",
+      "route": "/api/billing/fulfill"
+    },
+    {
+      "file": "app/api/billing/webhook/route.ts",
+      "type": "API",
+      "route": "/api/billing/webhook"
+    },
+    {
+      "file": "app/api/communities/dm/[friendId]/route.ts",
+      "type": "API",
+      "route": "/api/communities/dm/[friendId]"
+    },
+    {
+      "file": "app/api/communities/route.ts",
+      "type": "API",
+      "route": "/api/communities"
+    },
+    {
+      "file": "app/api/communities/[slug]/channels/route.ts",
+      "type": "API",
+      "route": "/api/communities/[slug]/channels"
+    },
+    {
+      "file": "app/api/communities/[slug]/channels/[channelId]/route.ts",
+      "type": "API",
+      "route": "/api/communities/[slug]/channels/[channelId]"
+    },
+    {
+      "file": "app/api/communities/[slug]/join/route.ts",
+      "type": "API",
+      "route": "/api/communities/[slug]/join"
+    },
+    {
+      "file": "app/api/communities/[slug]/messages/route.ts",
+      "type": "API",
+      "route": "/api/communities/[slug]/messages"
+    },
+    {
+      "file": "app/api/communities/[slug]/moderation/route.ts",
+      "type": "API",
+      "route": "/api/communities/[slug]/moderation"
+    },
+    {
+      "file": "app/api/communities/[slug]/route.ts",
+      "type": "API",
+      "route": "/api/communities/[slug]"
+    },
+    {
+      "file": "app/api/company/challenges/route.ts",
+      "type": "API",
+      "route": "/api/company/challenges"
+    },
+    {
+      "file": "app/api/company/challenges/[id]/register/route.ts",
+      "type": "API",
+      "route": "/api/company/challenges/[id]/register"
+    },
+    {
+      "file": "app/api/company/challenges/[id]/route.ts",
+      "type": "API",
+      "route": "/api/company/challenges/[id]"
+    },
+    {
+      "file": "app/api/company/profile/route.ts",
+      "type": "API",
+      "route": "/api/company/profile"
+    },
+    {
+      "file": "app/api/execution/run/route.ts",
+      "type": "API",
+      "route": "/api/execution/run"
+    },
+    {
+      "file": "app/api/execution/submit/route.ts",
+      "type": "API",
+      "route": "/api/execution/submit"
+    },
+    {
+      "file": "app/api/friends/route.ts",
+      "type": "API",
+      "route": "/api/friends"
+    },
+    {
+      "file": "app/api/health/route.ts",
+      "type": "API",
+      "route": "/api/health"
+    },
+    {
+      "file": "app/api/leaderboard/route.ts",
+      "type": "API",
+      "route": "/api/leaderboard"
+    },
+    {
+      "file": "app/api/notifications/route.ts",
+      "type": "API",
+      "route": "/api/notifications"
+    },
+    {
+      "file": "app/api/problems/route.ts",
+      "type": "API",
+      "route": "/api/problems"
+    },
+    {
+      "file": "app/api/problems/[slug]/route.ts",
+      "type": "API",
+      "route": "/api/problems/[slug]"
+    },
+    {
+      "file": "app/api/search/route.ts",
+      "type": "API",
+      "route": "/api/search"
+    },
+    {
+      "file": "app/api/user/avatar/route.ts",
+      "type": "API",
+      "route": "/api/user/avatar"
+    },
+    {
+      "file": "app/api/user/onboarding/route.ts",
+      "type": "API",
+      "route": "/api/user/onboarding"
+    },
+    {
+      "file": "app/api/user/profile/route.ts",
+      "type": "API",
+      "route": "/api/user/profile"
+    },
+    {
+      "file": "app/api/user/[username]/route.ts",
+      "type": "API",
+      "route": "/api/user/[username]"
+    },
+    {
+      "file": "app/api/voice/token/route.ts",
+      "type": "API",
+      "route": "/api/voice/token"
+    },
+    {
+      "file": "app/company/billing/cancel/page.tsx",
+      "type": "PAGE",
+      "route": "/company/billing/cancel"
+    },
+    {
+      "file": "app/company/billing/success/page.tsx",
+      "type": "PAGE",
+      "route": "/company/billing/success"
+    },
+    {
+      "file": "app/company/challenges/create/page.tsx",
+      "type": "PAGE",
+      "route": "/company/challenges/create"
+    },
+    {
+      "file": "app/company/dashboard/page.tsx",
+      "type": "PAGE",
+      "route": "/company/dashboard"
+    },
+    {
+      "file": "app/company/pricing/page.tsx",
+      "type": "PAGE",
+      "route": "/company/pricing"
+    },
+    {
+      "file": "app/company/profile/page.tsx",
+      "type": "PAGE",
+      "route": "/company/profile"
+    },
+    {
+      "file": "app/onboarding/page.tsx",
+      "type": "PAGE",
+      "route": "/onboarding"
+    },
+    {
+      "file": "app/onboarding/rules/page.tsx",
+      "type": "PAGE",
+      "route": "/onboarding/rules"
+    },
+    {
+      "file": "app/opportunities/contest/[id]/page.tsx",
+      "type": "PAGE",
+      "route": "/opportunities/contest/[id]"
+    },
+    {
+      "file": "app/opportunities/page.tsx",
+      "type": "PAGE",
+      "route": "/opportunities"
+    },
+    {
+      "file": "app/page.tsx",
+      "type": "PAGE",
+      "route": "/"
+    },
+    {
+      "file": "app/privacy/page.tsx",
+      "type": "PAGE",
+      "route": "/privacy"
+    },
+    {
+      "file": "app/rules/page.tsx",
+      "type": "PAGE",
+      "route": "/rules"
+    },
+    {
+      "file": "app/terms/page.tsx",
+      "type": "PAGE",
+      "route": "/terms"
+    },
+    {
+      "file": "app/u/[username]/page.tsx",
+      "type": "PAGE",
+      "route": "/u/[username]"
+    }
+  ],
+  "backendRoutesCount": 44,
+  "backendRoutes": [
+    {
+      "file": "backend/src/routes/adminStudyPlans.routes.ts",
+      "method": "GET",
+      "path": "/"
+    },
+    {
+      "file": "backend/src/routes/adminStudyPlans.routes.ts",
+      "method": "GET",
+      "path": "/:id"
+    },
+    {
+      "file": "backend/src/routes/adminStudyPlans.routes.ts",
+      "method": "POST",
+      "path": "/import"
+    },
+    {
+      "file": "backend/src/routes/adminStudyPlans.routes.ts",
+      "method": "GET",
+      "path": "/:id/export"
+    },
+    {
+      "file": "backend/src/routes/adminStudyPlans.routes.ts",
+      "method": "POST",
+      "path": "/:id/publish"
+    },
+    {
+      "file": "backend/src/routes/adminStudyPlans.routes.ts",
+      "method": "DELETE",
+      "path": "/:id"
+    },
+    {
+      "file": "backend/src/routes/community.routes.ts",
+      "method": "GET",
+      "path": "/"
+    },
+    {
+      "file": "backend/src/routes/community.routes.ts",
+      "method": "POST",
+      "path": "/"
+    },
+    {
+      "file": "backend/src/routes/community.routes.ts",
+      "method": "GET",
+      "path": "/:slug"
+    },
+    {
+      "file": "backend/src/routes/community.routes.ts",
+      "method": "POST",
+      "path": "/:slug/join"
+    },
+    {
+      "file": "backend/src/routes/community.routes.ts",
+      "method": "POST",
+      "path": "/:slug/channels"
+    },
+    {
+      "file": "backend/src/routes/community.routes.ts",
+      "method": "DELETE",
+      "path": "/:slug/channels/:channelId"
+    },
+    {
+      "file": "backend/src/routes/community.routes.ts",
+      "method": "GET",
+      "path": "/:slug/messages"
+    },
+    {
+      "file": "backend/src/routes/community.routes.ts",
+      "method": "POST",
+      "path": "/:slug/moderation"
+    },
+    {
+      "file": "backend/src/routes/community.routes.ts",
+      "method": "GET",
+      "path": "/dm/:friendId"
+    },
+    {
+      "file": "backend/src/routes/execution.routes.ts",
+      "method": "POST",
+      "path": "/run"
+    },
+    {
+      "file": "backend/src/routes/execution.routes.ts",
+      "method": "POST",
+      "path": "/submit"
+    },
+    {
+      "file": "backend/src/routes/friends.routes.ts",
+      "method": "GET",
+      "path": "/"
+    },
+    {
+      "file": "backend/src/routes/friends.routes.ts",
+      "method": "POST",
+      "path": "/request"
+    },
+    {
+      "file": "backend/src/routes/friends.routes.ts",
+      "method": "POST",
+      "path": "/accept"
+    },
+    {
+      "file": "backend/src/routes/friends.routes.ts",
+      "method": "POST",
+      "path": "/decline"
+    },
+    {
+      "file": "backend/src/routes/friends.routes.ts",
+      "method": "DELETE",
+      "path": "/:friendId"
+    },
+    {
+      "file": "backend/src/routes/leaderboard.routes.ts",
+      "method": "GET",
+      "path": "/"
+    },
+    {
+      "file": "backend/src/routes/problems.routes.ts",
+      "method": "GET",
+      "path": "/"
+    },
+    {
+      "file": "backend/src/routes/problems.routes.ts",
+      "method": "GET",
+      "path": "/:slug"
+    },
+    {
+      "file": "backend/src/routes/studyPlans.routes.ts",
+      "method": "GET",
+      "path": "/"
+    },
+    {
+      "file": "backend/src/routes/studyPlans.routes.ts",
+      "method": "GET",
+      "path": "/user/my-plans"
+    },
+    {
+      "file": "backend/src/routes/studyPlans.routes.ts",
+      "method": "GET",
+      "path": "/:slug"
+    },
+    {
+      "file": "backend/src/routes/studyPlans.routes.ts",
+      "method": "POST",
+      "path": "/:slug/enroll"
+    },
+    {
+      "file": "backend/src/routes/studyPlans.routes.ts",
+      "method": "GET",
+      "path": "/:slug/items/:itemId"
+    },
+    {
+      "file": "backend/src/routes/studyPlans.routes.ts",
+      "method": "POST",
+      "path": "/:slug/items/:itemId/progress"
+    },
+    {
+      "file": "backend/src/routes/studyPlans.routes.ts",
+      "method": "POST",
+      "path": "/:slug/items/:itemId/quiz"
+    },
+    {
+      "file": "backend/src/routes/studyPlans.routes.ts",
+      "method": "PUT",
+      "path": "/:slug/items/:itemId/notes"
+    },
+    {
+      "file": "backend/src/routes/studyPlans.routes.ts",
+      "method": "POST",
+      "path": "/:slug/pause"
+    },
+    {
+      "file": "backend/src/routes/studyPlans.routes.ts",
+      "method": "POST",
+      "path": "/:slug/leave"
+    },
+    {
+      "file": "backend/src/routes/user.routes.ts",
+      "method": "GET",
+      "path": "/projection/:idOrUsername"
+    },
+    {
+      "file": "backend/src/routes/user.routes.ts",
+      "method": "GET",
+      "path": "/profile"
+    },
+    {
+      "file": "backend/src/routes/user.routes.ts",
+      "method": "PUT",
+      "path": "/profile"
+    },
+    {
+      "file": "backend/src/routes/user.routes.ts",
+      "method": "POST",
+      "path": "/avatar"
+    },
+    {
+      "file": "backend/src/routes/user.routes.ts",
+      "method": "GET",
+      "path": "/public/:username"
+    },
+    {
+      "file": "backend/src/routes/user.routes.ts",
+      "method": "POST",
+      "path": "/reset-rating"
+    },
+    {
+      "file": "backend/src/routes/user.routes.ts",
+      "method": "GET",
+      "path": "/export"
+    },
+    {
+      "file": "backend/src/routes/user.routes.ts",
+      "method": "DELETE",
+      "path": "/account"
+    },
+    {
+      "file": "backend/src/routes/voice.routes.ts",
+      "method": "POST",
+      "path": "/token"
+    }
+  ],
+  "mockScanResults": [
+    {
+      "file": "frontend/src/app/(app)/battle/page.tsx",
+      "issue": "Uses Math.random() in frontend route"
+    },
+    {
+      "file": "frontend/src/app/(app)/problems/page.tsx",
+      "issue": "Uses Math.random() in frontend route"
+    },
+    {
+      "file": "frontend/src/app/(communities)/communities/[communityId]/[channelId]/page.tsx",
+      "issue": "Uses Math.random() in frontend route"
+    },
+    {
+      "file": "frontend/src/app/api/auth/register/route.ts",
+      "issue": "Uses Math.random() in frontend route"
+    },
+    {
+      "file": "frontend/src/app/api/company/challenges/route.ts",
+      "issue": "Uses Math.random() in frontend route"
+    },
+    {
+      "file": "frontend/src/components/landing/WhatYouCanDo.tsx",
+      "issue": "Contains \"Coming soon\" placeholder text"
+    },
+    {
+      "file": "frontend/src/components/shell/AppShell.tsx",
+      "issue": "Imports shellMockData (mock channels/members)"
+    },
+    {
+      "file": "frontend/src/components/shell/AvatarWithPresence.tsx",
+      "issue": "Imports shellMockData (mock channels/members)"
+    },
+    {
+      "file": "frontend/src/components/shell/ChannelSidebar.tsx",
+      "issue": "Imports shellMockData (mock channels/members)"
+    },
+    {
+      "file": "frontend/src/components/shell/CommunityRail.tsx",
+      "issue": "Imports shellMockData (mock channels/members)"
+    },
+    {
+      "file": "frontend/src/components/shell/MemberRoster.tsx",
+      "issue": "Imports shellMockData (mock channels/members)"
+    }
+  ]
+}

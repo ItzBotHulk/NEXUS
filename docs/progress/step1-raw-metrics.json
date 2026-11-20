@@ -1,0 +1,131 @@
+{
+  "commitCount": "29",
+  "firstCommit": "2026-11-20",
+  "lastCommit": "2026-11-20",
+  "commitsPerWeek": "29.0",
+  "todoCount": 103,
+  "todos": [
+    "README.md:71:| **Phase 10** | **Billing & Checkout** | Stripe Checkout integration on `/company/pricing` ($149 Single Sprint, $499 Pro Hackathon), signature-verified webhook handler, credit balance increments, billing success & cancel flows. | ✅ Completed |\r",
+    "backend/node_modules/@types/node/buffer.buffer.d.ts:453:        // TODO: remove globals in future version",
+    "backend/node_modules/@types/node/child_process.d.ts:902:    // TODO: Just Plain Wrong™ (see also nodejs/node#57392)",
+    "backend/node_modules/@types/node/child_process.d.ts:1069:    // TODO: execFile exceptions can take many forms... this accurately describes none of them",
+    "backend/node_modules/@types/node/compatibility/disposable.d.ts:2:// TODO: remove once this package no longer supports TS 5.1, and replace with a",
+    "backend/node_modules/@types/node/compatibility/iterators.d.ts:6:// TODO: remove once this package no longer supports TS 5.5, and replace NodeJS.BuiltinIteratorReturn with BuiltinIteratorReturn.",
+    "backend/node_modules/@types/node/fs.d.ts:2594:    // TODO: remove in future major",
+    "backend/node_modules/@types/node/fs.d.ts:2597:    // TODO: remove in future major",
+    "backend/node_modules/@types/node/fs.d.ts:4124:    // TODO: remove default in future major version",
+    "backend/node_modules/@types/node/fs.d.ts:4171:    // TODO: remove default in future major version",
+    "backend/node_modules/@types/node/fs/promises.d.ts:98:    // TODO: Add `EventEmitter` close",
+    "backend/node_modules/@types/node/perf_hooks.d.ts:130:    // TODO: PerformanceNodeEntry is missing",
+    "backend/node_modules/@types/node/stream.d.ts:1673:        // TODO: this interface never existed; remove in next major",
+    "backend/node_modules/@types/node/test.d.ts:177:             * Shorthand for marking a suite as `TODO`. This is the same as calling {@link suite} with `options.todo` set to `true`.",
+    "backend/node_modules/@types/node/test.d.ts:180:            function todo(name?: string, options?: TestOptions, fn?: SuiteFn): Promise<void>;",
+    "backend/node_modules/@types/node/test.d.ts:181:            function todo(name?: string, fn?: SuiteFn): Promise<void>;",
+    "backend/node_modules/@types/node/test.d.ts:182:            function todo(options?: TestOptions, fn?: SuiteFn): Promise<void>;",
+    "backend/node_modules/@types/node/test.d.ts:183:            function todo(fn?: SuiteFn): Promise<void>;",
+    "backend/node_modules/@types/node/test.d.ts:202:         * Shorthand for marking a test as `TODO`. This is the same as calling {@link test} with `options.todo` set to `true`.",
+    "backend/node_modules/@types/node/test.d.ts:205:        function todo(name?: string, options?: TestOptions, fn?: TestFn): Promise<void>;"
+  ],
+  "metrics": {
+    "frontend-app-routes": {
+      "files": 73,
+      "lines": 19309
+    },
+    "frontend-components": {
+      "files": 59,
+      "lines": 9023
+    },
+    "frontend-lib-config": {
+      "files": 14,
+      "lines": 1631
+    },
+    "backend-routes": {
+      "files": 11,
+      "lines": 3590
+    },
+    "backend-realtime-sockets": {
+      "files": 1,
+      "lines": 927
+    },
+    "backend-src-total": {
+      "files": 24,
+      "lines": 5838
+    },
+    "prisma-schema-seeds": {
+      "files": 2,
+      "lines": 955
+    },
+    "scripts-and-tests": {
+      "files": 41,
+      "lines": 8483
+    },
+    "docs": {
+      "files": 4,
+      "lines": 1200
+    }
+  },
+  "models": [
+    "User",
+    "Account",
+    "Session",
+    "Profile",
+    "Problem",
+    "ProblemTestCase",
+    "Submission",
+    "Execution",
+    "Battle",
+    "BattleParticipant",
+    "Community",
+    "CommunityMember",
+    "Channel",
+    "Message",
+    "VoiceRoom",
+    "Friendship",
+    "Notification",
+    "Achievement",
+    "UserAchievement",
+    "RatingHistory",
+    "Company",
+    "CompanyChallenge",
+    "ChallengeParticipant",
+    "ProcessedWebhook",
+    "StudyPlan",
+    "PlanTag",
+    "StudyPlanTag",
+    "PlanStage",
+    "PlanItem",
+    "StudyPlanEnrollment",
+    "ItemProgress",
+    "PlanCommunityLink",
+    "PlanBadge"
+  ],
+  "dependencies": {
+    "frontend": {
+      "@monaco-editor/react": "^4.7.0",
+      "@prisma/client": "6.3.1",
+      "bcryptjs": "^3.0.2",
+      "clsx": "^2.1.1",
+      "framer-motion": "^12.4.7",
+      "lucide-react": "^0.475.0",
+      "next": "^15.1.7",
+      "next-auth": "^4.24.11",
+      "react": "^19.0.0",
+      "react-dom": "^19.0.0",
+      "socket.io-client": "^4.8.4",
+      "tailwind-merge": "^3.0.1",
+      "zod": "^3.24.2",
+      "zustand": "^5.0.3"
+    },
+    "backend": {
+      "@prisma/client": "6.3.1",
+      "@types/socket.io": "^3.0.1",
+      "bcryptjs": "^2.4.3",
+      "cors": "^2.8.5",
+      "dotenv": "^16.4.5",
+      "express": "^4.19.2",
+      "jsonwebtoken": "^9.0.2",
+      "socket.io": "^4.8.4",
+      "zod": "^3.23.8"
+    }
+  }
+}

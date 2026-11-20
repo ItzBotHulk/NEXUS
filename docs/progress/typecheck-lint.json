@@ -1,0 +1,12 @@
+{
+  "backendTsc": {
+    "status": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "frontendLint": {
+    "status": 1,
+    "stdout": "\n> nexus-frontend@0.1.0 lint\n> next lint\n\n",
+    "stderr": "inside children section of tag should be placed inside braces  react/jsx-no-comment-textnodes\n103:62  Error: Comments inside children section of tag should be placed inside braces  react/jsx-no-comment-textnodes\n\n./src/components/providers/SocketProvider.tsx\n127:73  Warning: The ref value 'reconnectTimeoutRef.current' will likely have changed by the time this effect cleanup function runs. If this ref points to a node rendered by React, copy 'reconnectTimeoutRef.current' to a variable inside the effect, and use that variable in the cleanup function.  react-hooks/exhaustive-deps\n\ninfo  - Need to disable some ESLint rules? Learn more here: https://nextjs.org/docs/app/api-reference/config/eslint#disabling-rules\nnpm error Lifecycle script `lint` failed with error:\nnpm error code 1\nnpm error path D:\\NEXUS\\NEXUS\\frontend\nnpm error workspace nexus-frontend@0.1.0\nnpm error location D:\\NEXUS\\NEXUS\\frontend\nnpm error command failed\nnpm error command C:\\WINDOWS\\system32\\cmd.exe /d /s /c next lint\n"
+  }
+}

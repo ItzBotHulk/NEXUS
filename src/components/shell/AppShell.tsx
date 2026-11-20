@@ -27,6 +27,8 @@ import {
   MOCK_COMMUNITIES,
   MOCK_MEMBERS,
   ShellCommunity,
+  ShellUser,
+  PresenceStatus,
 } from "@/lib/shellMockData";
 import { CommunityRail } from "./CommunityRail";
 import { ChannelSidebar } from "./ChannelSidebar";

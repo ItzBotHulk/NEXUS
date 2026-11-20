@@ -14,6 +14,9 @@ model User {
   passwordHash  String?
   emailVerified DateTime?
   image         String?
+  displayName   String?
+  avatarUrl     String?
+  avatarVersion Int       @default(1)
   role          String    @default("USER")
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
@@ -68,9 +71,29 @@ model Session {
 model Profile {
   id            String   @id @default(cuid())
   userId        String   @unique
-  bio           String?  @default("Competitive Coder on NEXUS.")
+  displayName   String?
+  bio           String?  @default("Competitive Coder on CodeQuest.")
   avatar        String?
   country       String   @default("Global")
+  college       String?
+  gradYear      Int?
+  githubUrl     String?
+  linkedinUrl   String?
+  portfolioUrl  String?
+  isPublic      Boolean  @default(true)
+  getScouted    Boolean  @default(true)
+  allowDuelRequests String @default("ALL")
+  theme         String   @default("DARK")
+  fontSize      String   @default("MEDIUM")
+  reducedMotion Boolean  @default(false)
+  highContrast  Boolean  @default(false)
+  editorKeybinding String @default("STANDARD")
+  editorTabSize Int      @default(2)
+  editorFontSize Int     @default(14)
+  editorAutocomplete Boolean @default(true)
+  soundEffects  Boolean  @default(true)
+  inAppNotifications Boolean @default(true)
+  duelAlerts    Boolean  @default(true)
   languages     String   @default("JavaScript,Python,C++")
   currentRank   String   @default("BRONZE")
   rating        Int      @default(1200)

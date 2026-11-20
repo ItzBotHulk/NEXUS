@@ -55,6 +55,80 @@ async function main() {
 
   console.log("Demo user created:", demoUser.username);
 
+  // 2b. Create Permanent Master Accounts (Student & Recruiter)
+  const masterPasswordHash = await bcrypt.hash("Password123!", 10);
+  const masterStudent = await prisma.user.upsert({
+    where: { email: "student@codequest.dev" },
+    update: {
+      passwordHash: masterPasswordHash,
+      role: "USER",
+    },
+    create: {
+      email: "student@codequest.dev",
+      username: "master_student",
+      displayName: "Master Student",
+      passwordHash: masterPasswordHash,
+      role: "USER",
+      profile: {
+        create: {
+          displayName: "Master Student",
+          bio: "CodeQuest Master Student & Competitive Programmer.",
+          country: "India",
+          languages: "JavaScript,Python,C++,Java",
+          currentRank: "DIAMOND",
+          rating: 1950,
+          xp: 8500,
+          battlesPlayed: 45,
+          battlesWon: 38,
+          currentStreak: 12,
+          longestStreak: 24,
+          easySolved: 35,
+          mediumSolved: 25,
+          hardSolved: 10,
+          college: "National Institute of Technology",
+          gradYear: 2025,
+        },
+      },
+    },
+  });
+
+  const masterRecruiter = await prisma.user.upsert({
+    where: { email: "recruiter@codequest.dev" },
+    update: {
+      passwordHash: masterPasswordHash,
+      role: "COMPANY",
+    },
+    create: {
+      email: "recruiter@codequest.dev",
+      username: "master_recruiter",
+      displayName: "Master Recruiter",
+      passwordHash: masterPasswordHash,
+      role: "COMPANY",
+      profile: {
+        create: {
+          displayName: "Master Recruiter",
+          bio: "CodeQuest Enterprise Hiring Partner & Talent Lead.",
+          country: "India",
+          currentRank: "DIAMOND",
+          rating: 1900,
+        },
+      },
+      company: {
+        create: {
+          name: "CodeQuest Talent Labs",
+          slug: "codequest-talent-labs",
+          website: "https://talent.codequest.dev",
+          industry: "Technology & Software",
+          companySize: "250-500",
+          planTier: "ENTERPRISE",
+          challengeCredits: 999,
+          isVerified: true,
+        },
+      },
+    },
+  });
+  console.log("Master accounts seeded:", masterStudent.username, masterRecruiter.username);
+
   // 3. Create Starter Competitive Problems
   const problems = [
     {
@@ -315,11 +389,11 @@ You must write an algorithm with \`O(log n)\` runtime complexity.`,
         description:
           "Join FinScale's high-frequency trading & distributed ledger core team. Test your algorithmic complexity, cache locality, and graph optimizations against live edge-case test suites.",
         jobRole: "Senior Systems Engineer (Distributed Infra)",
-        salaryRange: "$165,000 - $215,000 + Equity",
+        salaryRange: "₹25,00,000 - ₹38,00,000 + Equity",
         location: "Remote (Global)",
         minRatingRequired: 1450,
         durationMinutes: 90,
-        prizePool: "$2,500 Cash Bounty + Guaranteed Onsite Interview",
+        prizePool: "₹1,50,000 Cash Bounty + Guaranteed Onsite Interview",
         problemIds: JSON.stringify(problemIds.slice(0, 2)),
         status: "ACTIVE",
       },
@@ -337,11 +411,11 @@ You must write an algorithm with \`O(log n)\` runtime complexity.`,
         description:
           "Open challenge for software engineers who excel at dynamic programming and tree traversals. Top 15% scorers will receive direct fast-track vouchers to our principal engineering panel.",
         jobRole: "Software Engineer II - Backend",
-        salaryRange: "$130,000 - $160,000",
+        salaryRange: "₹18,00,000 - ₹25,00,000",
         location: "Hybrid / New York",
         minRatingRequired: 1200,
         durationMinutes: 60,
-        prizePool: "Fast-Track Interview Pass + $500 Welcome Gift",
+        prizePool: "Fast-Track Interview Pass + ₹50,000 Welcome Gift",
         problemIds: JSON.stringify(problemIds.slice(0, 1)),
         status: "ACTIVE",
       },
@@ -359,11 +433,11 @@ You must write an algorithm with \`O(log n)\` runtime complexity.`,
         description:
           "Restricted to Gold and Diamond ranked competitors. Focus on concurrent pipeline simulation, memory bounds, and extreme throughput requirements.",
         jobRole: "Staff Infrastructure Architect",
-        salaryRange: "$210,000 - $280,000",
+        salaryRange: "₹35,00,000 - ₹50,00,000",
         location: "Remote (US / EU)",
         minRatingRequired: 1650,
         durationMinutes: 120,
-        prizePool: "$5,000 Signing Grant + Direct Offer Round",
+        prizePool: "₹3,00,000 Signing Grant + Direct Offer Round",
         problemIds: JSON.stringify(problemIds),
         status: "ACTIVE",
       },

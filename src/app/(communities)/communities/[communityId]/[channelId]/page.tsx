@@ -113,7 +113,11 @@ export default function CommunityWorkspacePage({
       const listData: CommunityBrowseItem[] = await resList.json();
 
       const found = listData.find(
-        (c) => c.id === resolvedParams.communityId || c.slug === resolvedParams.communityId
+        (c) =>
+          c.id === resolvedParams.communityId ||
+          c.slug === resolvedParams.communityId ||
+          (resolvedParams.communityId === "codequest-official" && c.slug === "nexus-official") ||
+          (resolvedParams.communityId === "nexus-official" && c.slug === "codequest-official")
       );
 
       if (found) {
